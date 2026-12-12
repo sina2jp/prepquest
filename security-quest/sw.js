@@ -1,6 +1,6 @@
 /* Security Quest service worker (202612062049) */
-const CACHE = 'pq-security-67ca8204e796';
-const FILES = ["./","app.css","app.js","art-1.js","art-2.js","art-3.js","art-4.js","pq-nosync.js","pq-prelude.js","family-wallet.js","index.html","kit.js","manifest.webmanifest"];
+const CACHE = 'pq-security-c5c7e043ff45';
+const FILES = ["./","app.css","app.js","art-1.js","art-2.js","art-3.js","art-4.js","pq-nosync.js","pq-prelude.js","pq-sync.js","family-wallet.js","index.html","kit.js","manifest.webmanifest"];
 const NETWORK_FIRST = ['./', 'index.html', 'app.js', 'app.css'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('pq-security-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
