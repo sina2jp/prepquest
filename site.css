@@ -1,0 +1,53 @@
+/* PrepQuest: the public front door. One page, no scripts, no trackers. */
+:root { --night: #0f1d36; --deep: #12233f; --ink: #1c2433; --muted: #55607a; --paper: #fffdf7; --line: #e6e0cf; --gold: #b8860b; --star: #f1c453; --green: #1f6b45; --radius: 16px; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; font: 18px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; color: var(--ink); background: var(--paper); }
+a { color: var(--green); }
+:focus-visible { outline: 3px solid var(--star); outline-offset: 3px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+header.top { background: var(--night); color: #fff; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; letter-spacing: .01em; color: #fff; text-decoration: none; }
+.logo img { border-radius: 10px; }
+.btn { display: inline-block; font-weight: 700; text-decoration: none; padding: 12px 22px; border-radius: 12px; background: var(--star); color: #23180a; border: 2px solid var(--star); min-height: 48px; }
+.btn:hover { background: #ffd76a; }
+.btn.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .5); }
+.hero { background: linear-gradient(180deg, var(--night), #17335a 70%, #1d4a35); color: #fff; padding: 36px 0 0; overflow: hidden; }
+.hero h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.15; margin: 0 0 14px; max-width: 18ch; }
+.hero p.lead { font-size: 20px; max-width: 44ch; margin: 0 0 22px; color: #e6ecf8; }
+.hero .facts { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px 18px; color: #cfe0ff; font-size: 16px; }
+.hero .facts li::before { content: '\2713\00a0'; color: var(--star); font-weight: 700; }
+.hero svg.scene { display: block; width: 100%; height: auto; margin-top: 26px; }
+section { padding: 44px 0; }
+h2 { font-size: 28px; margin: 0 0 8px; }
+.sub { color: var(--muted); margin: 0 0 22px; max-width: 60ch; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.card { display: flex; flex-direction: column; gap: 6px; background: #fff; border: 2px solid var(--line); border-radius: var(--radius); padding: 18px; text-decoration: none; color: var(--ink); }
+a.card:hover { border-color: var(--green); }
+.card svg { width: 52px; height: 52px; }
+.card b { font-size: 20px; }
+.card span { color: var(--muted); font-size: 16px; }
+.tag { align-self: flex-start; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #e3f3e8; color: #17553a; margin-top: 4px; }
+.tag.soon { background: #f1ede2; color: #6b5a2c; }
+.card.soon { background: #fbfaf5; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: s; padding: 0; margin: 0; list-style: none; }
+.steps li { background: #f6f3ea; border-radius: var(--radius); padding: 18px; counter-increment: s; }
+.steps li::before { content: counter(s); display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 50%; background: var(--night); color: #fff; font-weight: 800; margin-bottom: 8px; }
+.steps b { display: block; font-size: 19px; }
+.band { background: #f6f3ea; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.plan { background: #fff; border: 2px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.plan.pass { border-color: var(--gold); }
+.plan h3 { margin: 0; font-size: 22px; }
+.price { font-size: 34px; font-weight: 800; margin: 4px 0 8px; }
+.price small { font-size: 16px; font-weight: 600; color: var(--muted); }
+.plan ul { margin: 8px 0 0; padding-left: 22px; }
+footer { background: var(--night); color: #cdd8ee; padding: 26px 0 34px; font-size: 15px; }
+footer a { color: #fff; }
+footer p { margin: 6px 0; max-width: 80ch; }
+.doc { max-width: 760px; }
+.doc h1 { font-size: 34px; margin: 26px 0 6px; }
+.doc h2 { font-size: 22px; margin: 26px 0 6px; }
+.note { background: #fff8e1; border: 1px solid #ecd9a4; border-radius: 12px; padding: 10px 14px; font-size: 16px; }
+@media (max-width: 760px) { body { font-size: 17px; } .grid, .steps, .two { grid-template-columns: 1fr; } .bar .btn { padding: 10px 14px; } section { padding: 32px 0; } }
