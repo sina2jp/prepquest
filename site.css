@@ -10,6 +10,9 @@ header.top { background: var(--night); color: #fff; }
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; }
 .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; letter-spacing: .01em; color: #fff; text-decoration: none; }
 .logo img { border-radius: 10px; }
+.bar .right { display: flex; align-items: center; gap: 16px; }
+.signin { color: #fff; font-weight: 700; text-decoration: none; }
+.signin:hover { text-decoration: underline; }
 .btn { display: inline-block; font-weight: 700; text-decoration: none; padding: 12px 22px; border-radius: 12px; background: var(--star); color: #23180a; border: 2px solid var(--star); min-height: 48px; }
 .btn:hover { background: #ffd76a; }
 .btn.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .5); }
