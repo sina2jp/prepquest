@@ -12,15 +12,27 @@
       clear: function () { keys().forEach(function (k) { real.removeItem(NS + k); }); },
       key: function (i) { var ks = keys(); return i >= 0 && i < ks.length ? ks[i] : null; },
     };
-    Object.defineProperty(api, 'length', { get: function () { return keys().length; } });
-    if (typeof Proxy !== 'function') return api;
-    return new Proxy(api, {
-      get: function (t, p) { if (p in t) return t[p]; if (typeof p !== 'string') return undefined; var v = real.getItem(NS + p); return v === null ? undefined : v; },
-      set: function (t, p, v) { if (typeof p === 'string') real.setItem(NS + p, String(v)); return true; },
+    var own = Object.prototype.hasOwnProperty, base = Object.prototype;
+    function isApi(p) { return typeof p === 'string' && own.call(api, p); }
+    if (typeof Proxy !== 'function') { Object.defineProperty(api, 'length', { configurable: true, get: function () { return keys().length; } }); return api; }
+    // An empty target: every name is answered by the traps, so listing keys (Object.keys, for-in, JSON.stringify,
+    // hasOwnProperty) works the way it does on the browser's own storage object.
+    var proto = null; try { proto = Object.getPrototypeOf(real); } catch (e) {}
+    var target = Object.create(proto || base);
+    function stored(p) { if (typeof p !== 'string') return null; try { return real.getItem(NS + p); } catch (e) { return null; } }
+    return new Proxy(target, {
+      get: function (t, p) {
+        if (isApi(p)) return api[p];
+        if (p === 'length') return keys().length;
+        if (p in base) return base[p];
+        var v = stored(p); return v === null ? undefined : v;
+      },
+      set: function (t, p, v) { if (typeof p === 'string' && !isApi(p) && p !== 'length') real.setItem(NS + p, String(v)); return true; },
       deleteProperty: function (t, p) { if (typeof p === 'string') real.removeItem(NS + p); return true; },
-      has: function (t, p) { return p in t || (typeof p === 'string' && real.getItem(NS + p) !== null); },
-      ownKeys: function () { return keys(); },
-      getOwnPropertyDescriptor: function (t, p) { if (typeof p !== 'string') return undefined; var v = real.getItem(NS + p); return v === null ? undefined : { value: v, writable: true, enumerable: true, configurable: true }; },
+      has: function (t, p) { return isApi(p) || p === 'length' || p in base || stored(p) !== null; },
+      ownKeys: function () { var seen = {}, out = []; keys().forEach(function (k) { if (!own.call(seen, k)) { seen[k] = 1; out.push(k); } }); return out; },
+      getOwnPropertyDescriptor: function (t, p) { var v = stored(p); return v === null ? undefined : { value: v, writable: true, enumerable: true, configurable: true }; },
+      defineProperty: function (t, p, d) { if (typeof p !== 'string' || !d || d.configurable === false || !('value' in d)) return false; real.setItem(NS + p, String(d.value)); return true; },
     });
   }
   ['localStorage', 'sessionStorage'].forEach(function (name) {
