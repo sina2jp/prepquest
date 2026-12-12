@@ -27,8 +27,8 @@
 .acct input, .acct select { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid #b9b2a0; background: #fff; min-height: 46px; max-width: 100%; }
 .acct .field input { width: 100%; }
 .acct .row input { flex: 1 1 220px; }
-.acct .note { min-height: 1.5em; font-size: 16px; color: var(--green); overflow-wrap: anywhere; }
-.acct .note.bad { color: #a1271b; }
+.acct .status { min-height: 1.5em; font-size: 16px; color: var(--green); overflow-wrap: anywhere; }
+.acct .status.bad { color: #a1271b; }
 .acct .facts { padding-left: 20px; }
 .acct table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0; }
 .acct th, .acct td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
