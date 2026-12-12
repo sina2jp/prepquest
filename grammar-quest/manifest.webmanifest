@@ -1,0 +1,16 @@
+{
+ "name": "Grammar & Spelling \u00b7 PrepQuest",
+ "short_name": "Grammar & Sp",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0f2a1d",
+ "theme_color": "#0f2a1d",
+ "icons": [
+  {
+   "src": "../assets/icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
+}
