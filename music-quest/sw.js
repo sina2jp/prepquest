@@ -1,5 +1,5 @@
 /* Music Quest service worker (202612061050) */
-const CACHE = 'pq-music-202612061050';
+const CACHE = 'pq-music-c2c380182219';
 const FILES = ["./","app.css","app.js","art-1.js","art-2.js","pq-nosync.js","pq-prelude.js","family-wallet.js","index.html","kit.js","manifest.webmanifest"];
 const NETWORK_FIRST = ['./', 'index.html', 'app.js', 'app.css'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
