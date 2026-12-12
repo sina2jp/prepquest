@@ -1,4 +1,5 @@
-/* PrepQuest: no cloud sync. Everything stays on this device; this file answers the quests' sync calls and sends nothing. */
+/* PrepQuest: answers the quests' old family-sync calls. Progress is saved to the learner's account by pq-sync.js; this file
+   only says who is playing and where progress is kept. */
 (function (root) {
   'use strict';
   var K = { config: 'familyApps.sync.v1', state: 'familyApps.sync.state.v1', mirror: 'familyApps.sync.mirror.v1', backup: 'familyApps.sync.backup.v1', lease: 'familyApps.sync.lease.v1',
@@ -20,10 +21,27 @@
     status: status, onStatus: off, onUpdate: off, pinIsSet: function () { return false; }, checkPin: function () { return Promise.resolve(false); },
     makePinRecord: local, setPin: local, writeSummary: function () { return false; }, applyParentRequests: no, syncNow: function () { return Promise.resolve([]); }, flush: no,
     look: function () { return 'grove'; }, mountStatus: gone, mountPracticeBanner: gone,
-    mountConnect: function (host) { // where the family edition shows its sync panel: say plainly how this edition keeps data
-      var p = null;
-      try { p = document.createElement('p'); p.textContent = 'This edition keeps everything on this device and sends nothing anywhere.' + ({ grammar: ' To move progress to another device, use the backup code below.', security: ' To move progress to another device, use Progress & backup.' }['music'] || ''); host.appendChild(p); } catch (e) {}
-      return { destroy: function () { try { if (p && p.parentNode) p.parentNode.removeChild(p); } catch (e) {} }, update: no };
+    mountConnect: function (host) { // where the family edition shows its sync panel: who is playing and where progress is kept
+      var box = null, W = window;
+      function draw() {
+        if (!box) return;
+        var P = W.PREPQUEST || {}, L = P.learner || null, A = W.PQ_ACCOUNT || {}, st = A.status || '';
+        while (box.firstChild) box.removeChild(box.firstChild);
+        var p = document.createElement('p');
+        if (!L) { p.textContent = 'Not signed in.'; }
+        else {
+          p.appendChild(document.createTextNode('Playing as '));
+          var b = document.createElement('b'); b.textContent = L.name || 'you'; p.appendChild(b);
+          p.appendChild(document.createTextNode(L.pending || st === 'pending' ? '. Waiting for a parent\u2019s OK: until then, progress stays on this device.'
+            : st === 'offline' || st === 'retrying' ? '. Offline right now: progress is kept on this device and saved to the account when you\u2019re back online.'
+            : '. Progress saves to your account, so it follows you to any device.'));
+        }
+        box.appendChild(p);
+        var a = document.createElement('a'); a.href = new URL((P.account || '../account/') + '?return=' + encodeURIComponent(location.href), location.href).href;
+        a.textContent = 'Switch learner, parent view or sign out'; box.appendChild(a);
+      }
+      try { box = document.createElement('div'); host.appendChild(box); draw(); W.addEventListener('pq:account', draw); } catch (e) {}
+      return { destroy: function () { try { W.removeEventListener('pq:account', draw); if (box && box.parentNode) box.parentNode.removeChild(box); } catch (e) {} }, update: draw };
     },
     connect: local, createFamily: local, ping: local, pairCreate: local, pairRedeem: local, disconnect: no, parseJoin: function () { return null; }, joinLink: function () { return ''; },
     endpointFor: function () { return ''; }, familyIdFor: function () { return ''; }, setSetting: function () { return false; }, request: function () { return null; },
