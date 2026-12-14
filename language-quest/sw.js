@@ -1,5 +1,5 @@
 /* Spanish & Farsi quest service worker (77a68a0f0e08) */
-const CACHE = 'pq-language-public-77a68a0f0e08';
+const CACHE = 'pq-language-public-3c82ba1b3246';
 const FILES = ["./","app.css","app.js","audio/fa-1.js","audio/fa-10.js","audio/fa-11.js","audio/fa-12.js","audio/fa-2.js","audio/fa-3.js","audio/fa-4.js","audio/fa-5.js","audio/fa-6.js","audio/fa-7.js","audio/fa-8.js","audio/fa-9.js","fpath.js","index.html","kit/kitpack-1.js","manifest.webmanifest","pq-nosync.js","pq-prelude.js","pq-sync.js","vocabpics/vocabpics_pack1.js","vocabpics/vocabpics_pack2.js","vocabpics/vocabpics_pack3.js"];
 const NETWORK_FIRST = ['./', 'index.html', 'app.js', 'fpath.js', 'app.css', 'pq-prelude.js', 'pq-sync.js', 'pq-nosync.js'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });

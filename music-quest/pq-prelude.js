@@ -89,6 +89,32 @@
     var mine = wrap(x[1], x[2]);
     try { Object.defineProperty(W, x[0], { configurable: true, get: function () { return mine; } }); } catch (e) {}
   });
+
+  // ---- the learner's prefix has to be really in place ------------------------------------------
+  // PrepQuest shares this site with the family apps, so every name it saves must carry the prefix above. If the browser
+  // would not let this page put its own storage in front of the browser's, the quest would save under the plain names
+  // the family apps use. Rather than risk that, the quest stops here: storage is switched off for this page and a short
+  // note replaces it. PQ_GUARD_V1
+  if (realLS && W.localStorage === realLS) {
+    W.__PQ_FROZEN = true;
+    try {                                     // no reads either: the plain names stay unreadable from this page
+      var SP = Object.getPrototypeOf(realLS);
+      SP.getItem = function () { return null; };
+      SP.key = function () { return null; };
+      SP.setItem = SP.removeItem = SP.clear = function () {};
+    } catch (e) {}
+    var stop = function () {
+      try {
+        var el = document.documentElement; while (el.firstChild) el.removeChild(el.firstChild);
+        var p = document.createElement('p');
+        p.setAttribute('style', 'margin:2em auto;max-width:34em;padding:0 1em;font:17px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#2b2b2b');
+        p.textContent = 'This browser will not let PrepQuest keep its saved work separate from the other apps on this site, so the quest has stopped instead of risking a mix-up. Please try another browser.';
+        el.appendChild(p);
+      } catch (e) {}
+    };
+    if (document.body) stop(); else document.addEventListener('DOMContentLoaded', stop);
+    return;
+  }
   // other tabs: pass on only this learner's own changes, with their plain names (the sign-in's own names pass as they are)
   W.addEventListener('storage', function (e) {
     if (e.__pq || shared(e.key)) return;
