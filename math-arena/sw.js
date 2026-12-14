@@ -1,5 +1,5 @@
 /* Contest Math service worker (ba2b97ba60cf) */
-const CACHE = 'pq-math-public-02460d88f081';
+const CACHE = 'pq-math-public-94e83c82a984';
 const FILES = ["./","bank-1fc678ba9c-cx1.js","bank-1fc678ba9c-cx2.js","bank-1fc678ba9c-cx3.js","bank-e23b375d8a-1.js","bank-e23b375d8a-2.js","bank-e23b375d8a-3.js","bank-e23b375d8a-4.js","codex-pages-3a3b4bd73b.js","codex-widgets-a443035722.js","icons/apple-touch-icon.png","icons/favicon-32.png","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","index.html","kit/fonts.css","kit/kit.js","kit/pack.js","manifest.webmanifest","pq-ai.js","pq-nosync.js","pq-prelude.js","pq-sync.js"];
 const NETWORK_FIRST = ['./', 'index.html', 'pq-prelude.js', 'pq-sync.js', 'pq-nosync.js', 'pq-ai.js'];
 // First install: the files the page has just loaded come from the browser's HTTP cache (no second download). Updates fetch
