@@ -1,5 +1,5 @@
 /* Grammar & Spelling Quest service worker (202612061025) */
-const CACHE = 'pq-grammar-public-fa934ca09b85';
+const CACHE = 'pq-grammar-public-2b0096574ba0';
 const FILES = ["./","app.css","app.js","art-1.js","art-2.js","art-3.js","data.js","pq-nosync.js","pq-prelude.js","pq-sync.js","family-wallet.js","games.js","index.html","kit.js","manifest.webmanifest"];
 const NETWORK_FIRST = ['./', 'index.html', 'app.js', 'app.css', 'pq-prelude.js', 'pq-sync.js', 'pq-nosync.js'];
 // First install: the files the page has just loaded come from the browser's HTTP cache (no second download). Updates fetch

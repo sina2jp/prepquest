@@ -1,5 +1,5 @@
 /* Security Quest service worker (202612062049) */
-const CACHE = 'pq-security-public-a4f2a1585004';
+const CACHE = 'pq-security-public-f41fa2dc290f';
 const FILES = ["./","app.css","app.js","art-1.js","art-2.js","art-3.js","art-4.js","family-wallet.js","index.html","kit.js","manifest.webmanifest","pq-ai.js","pq-nosync.js","pq-prelude.js","pq-sync.js"];
 const NETWORK_FIRST = ['./', 'index.html', 'app.js', 'app.css', 'pq-prelude.js', 'pq-sync.js', 'pq-nosync.js', 'pq-ai.js'];
 // First install: the files the page has just loaded come from the browser's HTTP cache (no second download). Updates fetch

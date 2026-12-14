@@ -1,5 +1,5 @@
 /* Music Quest service worker (202612061050) */
-const CACHE = 'pq-music-public-f01583ea2892';
+const CACHE = 'pq-music-public-b62c8c31ad28';
 const FILES = ["./","app.css","app.js","art-1.js","art-2.js","pq-nosync.js","pq-prelude.js","pq-sync.js","family-wallet.js","index.html","kit.js","manifest.webmanifest"];
 const NETWORK_FIRST = ['./', 'index.html', 'app.js', 'app.css', 'pq-prelude.js', 'pq-sync.js', 'pq-nosync.js'];
 // First install: the files the page has just loaded come from the browser's HTTP cache (no second download). Updates fetch

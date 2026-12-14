@@ -1,5 +1,5 @@
 /* Spanish & Farsi quest service worker (77a68a0f0e08) */
-const CACHE = 'pq-language-public-40371c50285e';
+const CACHE = 'pq-language-public-1c87d80521c7';
 const FILES = ["./","app.css","app.js","fpath.js","index.html","kit/kitpack-1.js","manifest.webmanifest","pq-ai.js","pq-nosync.js","pq-prelude.js","pq-sync.js","vocabpics/vocabpics_pack1.js","vocabpics/vocabpics_pack2.js","vocabpics/vocabpics_pack3.js"];
 const NETWORK_FIRST = ['./', 'index.html', 'app.js', 'fpath.js', 'app.css', 'pq-prelude.js', 'pq-sync.js', 'pq-nosync.js', 'pq-ai.js'];
 // First install: the files the page has just loaded come from the browser's HTTP cache (no second download). Updates fetch
