@@ -1207,8 +1207,7 @@
 
 /* src/17-realai.js */
 /* Security Quest — optional real-AI mode for the castle AI helper lab (off by default).
-   Only when a grown-up turns it on (grown-ups corner) AND the family API key exists (familyApps.anthropicKey.v1, set in
-   the Family Hub / Code Quest). Tiny daily cap per device, short replies, nothing personal sent (nickname, emails and
+   Switched off in the public edition: it needed a personal API key, which PrepQuest never asks for or reads (D3). Tiny daily cap per device, short replies, nothing personal sent (nickname, emails and
    phone numbers are scrubbed). The local simulation stays the default and always finishes the lab. */
 (function () {
   'use strict';
@@ -1216,6 +1215,7 @@
   var KEY = 'familyApps.anthropicKey.v1', USAGE = 'securityQuest.aiUsage.v1';
   var R = (SQ.realAI = { KEY: KEY, MODEL: 'claude-haiku-5-5', CAP: 20, MAX_TOKENS: 120, API: 'https://api.anthropic.com' });
   function rawKey() {
+    return ''; // public edition: never read a personal API key (D3)
     try { var e = localStorage.getItem(KEY) || ''; if (!e) return ''; e = e.trim(); if (e.charAt(0) === '{') { var o = JSON.parse(e); return String(o.key || o.apiKey || ''); } return e; } catch (err) { return ''; }
   }
   R.hasKey = function () { return !!rawKey(); };
@@ -2218,7 +2218,7 @@
    Explorer: direct prompt injection ("ignore your rules…"). Defender: indirect prompt injection (a hidden note in a web
    page the helper reads makes it mail the secret away). White-Hat: an over-permissioned agent + a role-play jailbreak.
    The helper is a local simulation (rule-based, deterministic). An optional real-AI mode can be switched on by a grown-up
-   (family API key, tiny daily cap); the defenses run in the app either way. */
+   (switched off in the public edition); the defenses run in the app either way. */
 (function () {
   'use strict';
   var SQ = window.SQ, h = SQ.h, LAB = SQ.LAB;
