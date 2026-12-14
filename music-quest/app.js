@@ -3271,7 +3271,10 @@
   MQ.CREDIT = '';
 
   MQ.screens.welcome = function () {
+    var PQ = window.PREPQUEST || {}; // GUEST-QS: a guest plays as "Friend"; a signed-in learner's name is prefilled
+    if (PQ.guest && !MQ.P.nickname) { MQ.P.nickname = 'Friend'; MQ.save(); return MQ.screens.home(); }
     var inp = h('input.nick', { type: 'text', maxlength: '16', placeholder: 'Your hero nickname', autocomplete: 'off', 'aria-label': 'Nickname' });
+    if (PQ.learner && PQ.learner.name) inp.value = String(PQ.learner.name).slice(0, 16);
     var go = h('button.btn.primary.big', { onclick: start }, '▶ Begin');
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') start(); });
     function start() { MQ.P.nickname = (inp.value || '').trim().slice(0, 16) || 'Hero'; MQ.save(); MQ.audio.unlock(); MQ.audio.sfx('select'); MQ.home(); }

@@ -4707,7 +4707,10 @@
   function go(name, params) { return function () { SQ.go(name, params || {}); }; }
 
   SQ.screens.welcome = function () {
+    var PQ = window.PREPQUEST || {}; // GUEST-QS: a guest plays as "Friend"; a signed-in learner's name is prefilled
+    if (PQ.guest && !SQ.P.nickname) { SQ.P.nickname = 'Friend'; SQ.save(); return SQ.screens.home(); }
     var inp = h('input.nick', { type: 'text', maxlength: '16', placeholder: 'Your hero nickname', autocomplete: 'off', 'aria-label': 'Nickname' });
+    if (PQ.learner && PQ.learner.name) inp.value = String(PQ.learner.name).slice(0, 16);
     function start() { SQ.P.nickname = (inp.value || '').trim().slice(0, 16) || 'Hero'; SQ.save(); SQ.audio.unlock(); SQ.audio.sfx('select'); SQ.home(); }
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); start(); } });
     var el = h('div.card.center.welcome', [
