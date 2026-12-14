@@ -1,0 +1,20 @@
+name = "prepquest-ai"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ORIGINS = "https://sina2jp.github.io"
+DAILY_MESSAGES = "40"
+DAILY_BUDGET_USD = "3"
+MODEL = "claude-haiku-5-5"
+PRICE_IN = "0.10"
+PRICE_OUT = "0.50"
+# FREE_UIDS = "<family Firebase uids, comma separated>"   (set in the dashboard, not here)
+# PAYMENT_LINK_ID = "plink_..."                            (set in the dashboard)
+
+[[d1_databases]]
+binding = "DB"
+database_name = "prepquest-ai"
+database_id = "a393ca27-0d08-4bef-9aff-46e75b86c96f"
+# secrets (set in the dashboard, never in this file): ANTHROPIC_KEY, STRIPE_WEBHOOK_SECRET

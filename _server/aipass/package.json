@@ -1,0 +1,20 @@
+{
+  "name": "prepquest-ai",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node test/worker_test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "miniflare": "^4.20260730.0"
+  },
+  "type": "module",
+  "private": true
+}
