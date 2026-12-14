@@ -1207,8 +1207,7 @@
 
 /* src/17-realai.js */
 /* Security Quest — optional real-AI mode for the castle AI helper lab (off by default).
-   Only when a grown-up turns it on (grown-ups corner) AND the family API key exists (familyApps.anthropicKey.v1, set in
-   the Family Hub / Code Quest). Tiny daily cap per device, short replies, nothing personal sent (nickname, emails and
+   Switched off in the public edition: it needed a personal API key, which PrepQuest never asks for or reads (D3). Tiny daily cap per device, short replies, nothing personal sent (nickname, emails and
    phone numbers are scrubbed). The local simulation stays the default and always finishes the lab. */
 (function () {
   'use strict';
@@ -1216,6 +1215,7 @@
   var KEY = 'familyApps.anthropicKey.v1', USAGE = 'securityQuest.aiUsage.v1';
   var R = (SQ.realAI = { KEY: KEY, MODEL: 'claude-haiku-5-5', CAP: 20, MAX_TOKENS: 120, API: 'https://api.anthropic.com' });
   function rawKey() {
+    return ''; // public edition: never read a personal API key (D3)
     try { var e = localStorage.getItem(KEY) || ''; if (!e) return ''; e = e.trim(); if (e.charAt(0) === '{') { var o = JSON.parse(e); return String(o.key || o.apiKey || ''); } return e; } catch (err) { return ''; }
   }
   R.hasKey = function () { return !!rawKey(); };
@@ -2218,7 +2218,7 @@
    Explorer: direct prompt injection ("ignore your rules…"). Defender: indirect prompt injection (a hidden note in a web
    page the helper reads makes it mail the secret away). White-Hat: an over-permissioned agent + a role-play jailbreak.
    The helper is a local simulation (rule-based, deterministic). An optional real-AI mode can be switched on by a grown-up
-   (family API key, tiny daily cap); the defenses run in the app either way. */
+   (switched off in the public edition); the defenses run in the app either way. */
 (function () {
   'use strict';
   var SQ = window.SQ, h = SQ.h, LAB = SQ.LAB;
@@ -4707,7 +4707,10 @@
   function go(name, params) { return function () { SQ.go(name, params || {}); }; }
 
   SQ.screens.welcome = function () {
+    var PQ = window.PREPQUEST || {}; // GUEST-QS: a guest plays as "Friend"; a signed-in learner's name is prefilled
+    if (PQ.guest && !SQ.P.nickname) { SQ.P.nickname = 'Friend'; SQ.save(); return SQ.screens.home(); }
     var inp = h('input.nick', { type: 'text', maxlength: '16', placeholder: 'Your hero nickname', autocomplete: 'off', 'aria-label': 'Nickname' });
+    if (PQ.learner && PQ.learner.name) inp.value = String(PQ.learner.name).slice(0, 16);
     function start() { SQ.P.nickname = (inp.value || '').trim().slice(0, 16) || 'Hero'; SQ.save(); SQ.audio.unlock(); SQ.audio.sfx('select'); SQ.home(); }
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); start(); } });
     var el = h('div.card.center.welcome', [
@@ -11047,4 +11050,38 @@ SQ.unit({
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.SQ_PREVIEW && !/[?&]nosw/.test(location.search)) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
+})();
+;/* PrepQuest GAME-1: the phone or browser Back button steps back inside the quest (it closes an open panel or taps the
+   quest's own Back button) instead of leaving the quest. On the quest's home screen Back leaves as before.
+   One extra history entry is kept, added only after a tap or key press (browsers skip entries added without one). */
+(function () {
+  'use strict';
+  try {
+    if (!window.history || !history.pushState || window.self !== window.top) return;
+    var armed = false;
+    var shown = function (b) { var r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !b.disabled; };
+    var pick = function () {
+      var i, list = document.querySelectorAll('[role="dialog"] button, [aria-modal="true"] button');
+      for (i = 0; i < list.length; i++) {
+        var n = (list[i].getAttribute('aria-label') || list[i].textContent || '').trim();
+        if (/^(close|×|✕)$/i.test(n) && shown(list[i])) return list[i];
+      }
+      list = document.querySelectorAll('button[aria-label="Back"], button[aria-label="Back to Home"], button[aria-label="Back to home"]');
+      for (i = 0; i < list.length; i++) if (shown(list[i])) return list[i];
+      return null;
+    };
+    var arm = function () {
+      if (armed) return;
+      try { history.pushState({ pqBack: 1 }, '', location.href); armed = true; } catch (e) {}
+    };
+    window.addEventListener('pointerdown', arm, true);
+    window.addEventListener('keydown', arm, true);
+    window.addEventListener('popstate', function () {
+      if (!armed) return;
+      armed = false;
+      var b = pick();
+      if (b) b.click();          // stay in the quest; the next tap arms Back again
+      else history.back();       // already on the quest's home: leave, as before
+    });
+  } catch (e) {}
 })();

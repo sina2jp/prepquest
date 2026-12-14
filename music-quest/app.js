@@ -3271,7 +3271,10 @@
   MQ.CREDIT = '';
 
   MQ.screens.welcome = function () {
+    var PQ = window.PREPQUEST || {}; // GUEST-QS: a guest plays as "Friend"; a signed-in learner's name is prefilled
+    if (PQ.guest && !MQ.P.nickname) { MQ.P.nickname = 'Friend'; MQ.save(); return MQ.screens.home(); }
     var inp = h('input.nick', { type: 'text', maxlength: '16', placeholder: 'Your hero nickname', autocomplete: 'off', 'aria-label': 'Nickname' });
+    if (PQ.learner && PQ.learner.name) inp.value = String(PQ.learner.name).slice(0, 16);
     var go = h('button.btn.primary.big', { onclick: start }, '▶ Begin');
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') start(); });
     function start() { MQ.P.nickname = (inp.value || '').trim().slice(0, 16) || 'Hero'; MQ.save(); MQ.audio.unlock(); MQ.audio.sfx('select'); MQ.home(); }
@@ -7038,4 +7041,38 @@ window.MQ_SONGS2 = [
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.MQ_PREVIEW && !/[?&]nosw/.test(location.search)) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
+})();
+;/* PrepQuest GAME-1: the phone or browser Back button steps back inside the quest (it closes an open panel or taps the
+   quest's own Back button) instead of leaving the quest. On the quest's home screen Back leaves as before.
+   One extra history entry is kept, added only after a tap or key press (browsers skip entries added without one). */
+(function () {
+  'use strict';
+  try {
+    if (!window.history || !history.pushState || window.self !== window.top) return;
+    var armed = false;
+    var shown = function (b) { var r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !b.disabled; };
+    var pick = function () {
+      var i, list = document.querySelectorAll('[role="dialog"] button, [aria-modal="true"] button');
+      for (i = 0; i < list.length; i++) {
+        var n = (list[i].getAttribute('aria-label') || list[i].textContent || '').trim();
+        if (/^(close|×|✕)$/i.test(n) && shown(list[i])) return list[i];
+      }
+      list = document.querySelectorAll('button[aria-label="Back"], button[aria-label="Back to Home"], button[aria-label="Back to home"]');
+      for (i = 0; i < list.length; i++) if (shown(list[i])) return list[i];
+      return null;
+    };
+    var arm = function () {
+      if (armed) return;
+      try { history.pushState({ pqBack: 1 }, '', location.href); armed = true; } catch (e) {}
+    };
+    window.addEventListener('pointerdown', arm, true);
+    window.addEventListener('keydown', arm, true);
+    window.addEventListener('popstate', function () {
+      if (!armed) return;
+      armed = false;
+      var b = pick();
+      if (b) b.click();          // stay in the quest; the next tap arms Back again
+      else history.back();       // already on the quest's home: leave, as before
+    });
+  } catch (e) {}
 })();
