@@ -77,7 +77,7 @@ Q.game({
     if (Q.key('left')) glim.x = glim.x - 220 * dt;
     if (Q.key('right')) glim.x = glim.x + 220 * dt;
     glim.x = Q.clamp(glim.x, 0, 452);
-    // Glim leaves a trail of sparkles when she moves
+    // Glim leaves a trail of sparkles when it moves
     trail = trail - dt;
     if ((Q.key('left') || Q.key('right')) && trail <= 0) {
       Q.particles(glim.x + 14, glim.y + 20, { color: '#bfe6ff', count: 2, speed: 25, life: 0.5, size: 2 });
