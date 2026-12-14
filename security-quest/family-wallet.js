@@ -181,13 +181,9 @@
     noRepeats: true, // 1.2: earnOnce / gemcoinsOnce / repeat minutes pay only for new learning
     onceDailyCap: 6, // 1.2: at most this many earnOnce shards per app per day; more is banked for later days
   };
-  var DEFAULT_REWARDS = [
-    { id: 'youtube', emoji: '📺', text: '15 minutes of YouTube' },
-    { id: 'switch', emoji: '🎮', text: '20 minutes of game time' },
-    { id: 'pet', emoji: '🐾', text: 'Play time with our pet' },
-    { id: 'treat', emoji: '🍦', text: 'Pick a special treat' },
-    { id: 'game', emoji: '🎲', text: 'Family game pick' },
-  ];
+  // PrepQuest: no built-in rewards. A grown-up adds 1 to 3 in the Grown-ups corner; until then the child sees
+  // "No rewards yet. Ask a grown-up to add one."
+  var DEFAULT_REWARDS = [];
 
   // ---------- environment (tests and hosts can swap storage and the clock) ----------
   var env = { storage: null, now: null, app: null, sync: null, checkPin: null };
@@ -2655,8 +2651,8 @@
       '@media (max-width:359px){.fw-tchip .fw-unit{display:none}}',
       '.fw-tchip .fw-chip-sep{opacity:.45;font-weight:400}',
       '.fw-view-pill{border-radius:999px;padding:0 12px;min-height:44px;font-size:16px;font-weight:700;white-space:nowrap;background:#e8eef7;color:#24406e;border-color:#9fb3d6}',
-      '.fw-nextup{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:18px}', '.fw-nextup a.fw-btn{text-decoration:none}',
-      '.fw-nextup .fw-done{font-weight:800;color:var(--fw-accent)}',
+      '.fw-nextup{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:18px;width:fit-content;max-width:100%;margin:0 auto;padding:8px 14px;border-radius:16px;background:#fffdf5;color:#2b2414;border:2px solid #e7b53c}', '.fw-nextup .fw-muted{color:#5b5240}', '.fw-nextup a.fw-btn{text-decoration:none}',
+      '.fw-nextup .fw-done{font-weight:800;color:#1f6b45}',
       '.fw-plan{list-style:none;margin:8px 0 0;padding:0}', '.fw-plan li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--fw-line)}',
       '.fw-plan li.fw-ok-item b::before{content:"\\2714  ";color:var(--fw-accent)}',
       '.fw-led{list-style:none;margin:0;padding:0;font-size:15px}', '.fw-led li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--fw-line)}',
@@ -3492,6 +3488,7 @@
         var d = rewardsDraft();
         return h('section', { 'class': 'fw-card', 'data-sec': 'rewards' }, [
           h('h2', { 'class': 'fw-h2', text: 'Rewards' }),
+          d.list.length ? null : h('p', { 'class': 'fw-line', 'data-fw-empty': 'rewards', text: 'No rewards yet. Add 1 to 3 that your child can earn with tokens, for example “Pick the family game” or “A trip to the park”.' }),
           d.list.map(function (r, i) {
             return h('div', { 'class': 'fw-rw-row', 'data-row': String(i) }, [
               h('input', { 'class': 'fw-input', 'aria-label': 'Emoji', maxlength: 8, value: r.emoji, key: 'rw-emoji-' + i, oninput: function (e) { r.emoji = e.target.value; } }),
@@ -4051,7 +4048,9 @@
         FW.mountNextUp(nb, { app: app });
         out.push(h('section', { 'class': 'fw-card' }, [h('h2', { 'class': 'fw-h2', text: 'Today\u2019s plan' }), planNodes(), h('div', { style: 'margin-top:10px' }, [nb])]));
         var cs = claimState(n);
-        out.push(h('section', { 'class': 'fw-card' }, [btn('Claim a reward', function () { go({ view: 'pick', msg: '' }); }, { cls: 'fw-btn-primary fw-btn-big', disabled: !cs.ok, key: 'claim' }), cs.line ? h('p', { 'class': 'fw-line', text: cs.line }) : null]));
+        var gl = cs.ok || !cs.r || cs.r.enabled === false ? null : ((cs.r.list || []).slice().sort(function (x, y) { return (x.price || 6) - (y.price || 6); })[0] || null);
+        out.push(h('section', { 'class': 'fw-card' }, [btn('Claim a reward', function () { go({ view: 'pick', msg: '' }); }, { cls: 'fw-btn-primary fw-btn-big', disabled: !cs.ok, key: 'claim' }), cs.line ? h('p', { 'class': 'fw-line', text: cs.line }) : null,
+          gl ? h('p', { 'class': 'fw-small', 'data-goal': gl.id }, [(gl.emoji || '\uD83C\uDF81') + ' ', h('b', { text: gl.text }), ' \u00b7 \uD83E\uDE99 ' + Math.min(tt.balance, gl.price || 6) + '/' + (gl.price || 6)]) : null]));
         var all = FW.tickets() || [];
         var earned = all.filter(function (t) { return t.status !== 'used'; });
         var used = all.filter(function (t) { return t.status === 'used'; }).slice(0, 3);
@@ -4110,7 +4109,7 @@
         var wk = FW.timeWeek(0);
         return h('div', { 'class': 'fw-page fw-page-wide fw-parent' }, [
           o.onClose ? h('div', { 'class': 'fw-row', style: 'justify-content:flex-end' }, [btn('Close', function () { o.onClose(); }, { key: 'p-close' })]) : null,
-          h('section', { 'class': 'fw-card', 'data-sec': 'rewards' }, [h('h2', { 'class': 'fw-h2', text: 'Rewards (in tokens)' }), rows,
+          h('section', { 'class': 'fw-card', 'data-sec': 'rewards' }, [h('h2', { 'class': 'fw-h2', text: 'Rewards (in tokens)' }), d.list.length ? null : h('p', { 'class': 'fw-line', 'data-fw-empty': 'rewards', text: 'No rewards yet. Add 1 to 3 that your child can earn with tokens, for example “Pick the family game” or “A trip to the park”.' }), rows,
             d.list.length < 8 ? btn('+ Add a reward', function () { d.list.push({ id: 'r' + Date.now().toString(36), emoji: '\uD83C\uDF81', text: 'New reward', price: 6 }); base.update(); }, { key: 'r-add' }) : null,
             h('label', { 'class': 'fw-small', style: 'display:block;margin:10px 0' }, ['Tickets per week: ', h('input', { 'class': 'fw-input', type: 'number', min: '0', max: '14', value: String(d.weeklyCap), style: 'width:5em', key: 'r-cap', oninput: function (e) { d.weeklyCap = Number(e.target.value); } })]),
             btn('Save rewards', function () { FW.saveRewards({ weeklyCap: d.weeklyCap, list: d.list.map(function (x) { return { id: x.id, emoji: x.emoji, text: x.text, price: x.price, cost: Math.max(1, Math.min(5, Math.ceil((Number(x.price) || 6) / 6))) }; }) }); st.rd = null; go({ msg: { rewards: 'Saved.' } }); }, { cls: 'fw-btn-primary', key: 'r-save' }),
