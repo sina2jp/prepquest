@@ -4,6 +4,14 @@ A learning web app that teaches **vibe coding** (building software by describing
 
 > Fan art inspired by The Legend of Zelda: Ocarina of Time. Not affiliated with or endorsed by Nintendo.
 
+## v3.8.1: Bluetooth link rebuilt (Dec 13 2026)
+- **Connecting:** up to 12 s per try and 3 tries (was 4 s and 1 try); Chrome's robot list always opens (no early "Bluetooth is off" guess); a robot this page already holds is reused instead of being called busy.
+- **Sending over Bluetooth:** one frame at a time, each confirmed by the robot (ACK) before the next (the cable keeps 4 in flight). Writes go out in 20-byte pieces without response by default; with response, then one write per frame, are the fallbacks. The plan that worked is remembered per robot (`codeQuest.robotBle.v2`).
+- **After a send** the robot restarts and Bluetooth drops: "✅ Sent — watch your robot!" stays on screen and the link comes back by itself; a Send pressed meanwhile waits for it.
+- **Debug log** (grown-ups corner): lists the robot's Bluetooth service, characteristics and their properties, every connect try and the write plan in use.
+- If the robot's data channel is not at ffe1/ffe3/ffe2, the link looks for another service with a writable and a notifying characteristic. The USB cable path is unchanged.
+- Checked against a simulated robot (slow connect, 20-byte link, small buffer, restarts after each upload, other Bluetooth layouts) in Node and in Chrome; the first real-robot run is still to come.
+
 ## v3.8: one focused path (current)
 One ~15-minute daily path, one game area, one reward (tokens). Family modules: `family-wallet.js` **1.5.0** (tokens only,
 today plan) + `family-sync.js` 1.3.3, both byte-identical.
