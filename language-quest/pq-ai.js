@@ -128,7 +128,8 @@
     + '#pqai .pqai-send:disabled{opacity:.55;cursor:progress}'
     + '#pqai .pqai-foot{font-size:12px;color:#55607a;padding:0 12px 8px;background:#fff}'
     + '#pqai a.pqai-go{display:inline-block;margin-top:8px;font-weight:700;background:#f1c453;color:#23180a;border-radius:10px;padding:8px 14px;text-decoration:none}'
-    + '@media (max-width:520px){#pqai .pqai-panel{right:0;bottom:0;width:100vw;height:min(80vh,620px);border-radius:16px 16px 0 0}}'
+    + '@media (max-width:520px){#pqai .pqai-panel{right:0;bottom:0;width:100vw;height:min(80vh,620px);border-radius:16px 16px 0 0}'
+    + '#pqai{right:8px;bottom:8px}#pqai .pqai-fab{width:46px;padding:0;justify-content:center}#pqai .pqai-fab span+span{display:none}}'
     + '@media print{#pqai{display:none}}';
 
   function el(tag, cls, text) { var e = D.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -205,15 +206,10 @@
       bad_request: 'Please try a shorter message.',
     })[code] || 'Something went wrong. Please try again.';
   }
-  function noPass(role) {
+  function noPass() {   // no price and no buy link inside a quest (D5): buying is for grown-ups on the Account page
     var m = add('sys', '');
-    m.appendChild(el('b', null, 'The AI helper is part of the AI Helper Pass.'));
-    if (role === 'child') {
-      m.appendChild(el('div', null, 'Ask a parent to get it for you: on their own device they sign in to PrepQuest, open Account and choose “Get the pass” for you. Everything else in PrepQuest stays free.'));
-    } else {
-      m.appendChild(el('div', null, '$19 once for this learner, no subscription. Up to ' + ((status && status.perDay) || 40) + ' helper messages a day. Everything else stays free.'));
-      var a = el('a', 'pqai-go', 'Get the pass'); a.href = ACCOUNT + '#pass'; m.appendChild(a);
-    }
+    m.appendChild(el('b', null, 'The AI helper comes with the AI Helper Pass.'));
+    m.appendChild(el('div', null, 'A grown-up can turn it on in Account. Everything else in PrepQuest stays free.'));
   }
   function refresh() {
     var s = session();
@@ -223,7 +219,7 @@
     call('/v1/pass?lid=' + encodeURIComponent(s.lid)).then(function (j) {
       wait.remove(); status = j;
       if (!j.on) { add('sys', words('helper_off')); return; }
-      if (!j.pass || !j.canPlay) { noPass(j.role); return; }
+      if (!j.pass || !j.canPlay) { noPass(); return; }
       addAI(HELLO); log.lastChild.removeChild(log.lastChild.lastChild); // the greeting needs no report button
       setLeft(j.left, j.perDay); ready(j.left > 0);
       if (!(j.left > 0)) add('sys', words('daily_limit'));
@@ -245,14 +241,48 @@
       if (!(j.left > 0)) add('sys', words('daily_limit'));
     }, function (e) {
       think.remove(); busy = false; msgs.pop();
-      if (e.code === 'no_pass') { noPass(status && status.role); return; }
+      if (e.code === 'no_pass') { noPass(); return; }
       add('sys', words(e.code, e.data));
       ready(e.code !== 'daily_limit' && e.code !== 'busy_today' && e.code !== 'not_your_learner' && e.code !== 'signed_out');
     });
   }
 
-  // show the button once a learner is playing (the quests sign in first, see pq-prelude.js)
-  function start() { if (session() && auth()) build(); }
+  // grown-up screens (a quest's parent corner or grown-up setup) never show the helper (D5)
+  function grownUp() {
+    if (/parent|grown/i.test(location.hash)) return true;
+    var hs = D.querySelectorAll('h1, h2, h3');
+    for (var i = 0; i < hs.length; i++) {
+      var h = hs[i];
+      if (root && root.contains(h)) continue;
+      if (/\b(grown-?ups?|parent corner|parents? only|for parents)\b/i.test(h.textContent || '') && h.getBoundingClientRect().width > 0) return true;
+    }
+    return false;
+  }
+  function watch() {
+    setInterval(function () {
+      if (!root) return;
+      var g = grownUp();
+      if (g && panel && !panel.hidden) close();
+      root.hidden = g;
+    }, 800);
+  }
+  // the button appears only for a learner who has the pass and may use it (D5): one check per page load, and a
+  // "yes" is remembered for 10 minutes in this tab. No pass, offline or any error: no button, the quest is unchanged.
+  var checking = false, shown = false;
+  function start() {
+    var s = session();
+    if (shown || checking || !s || !auth()) return;
+    var key = 'pq.aiok:' + s.lid, c = null;
+    try { c = JSON.parse(ss().getItem(key)); } catch (e) {}
+    if (c && c.ok && c.t > Date.now() - 600000) { shown = true; build(); watch(); return; }
+    checking = true;
+    call('/v1/pass?lid=' + encodeURIComponent(s.lid)).then(function (j) {
+      checking = false;
+      if (!(j && j.on && j.pass && j.canPlay)) return;
+      try { ss().setItem(key, JSON.stringify({ ok: true, t: Date.now() })); } catch (e) {}
+      shown = true; build(); watch();
+    }, function () { checking = false; });
+  }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
   W.addEventListener('pq:account', start);
 })();

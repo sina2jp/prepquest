@@ -85,13 +85,22 @@
   try { paidFor = ss().getItem('pq.passFor'); } catch (e) {}
 
   var shownFor = '', renderId = 0, banner = justPaid ? 'Thank you! Turning on the pass…' : '', waiting = false;
+  var PRICE = 'One payment of $19 per learner. No subscription. Includes the AI helper, with a daily limit, for as long as PrepQuest offers it.';
+  // shown only on the account's home view (not during sign-in, the age question or "Add your child")
+  function home() { var app = D.getElementById('app'); return !!(app && app.getAttribute('data-view') === 'home'); }
+  function want() { var a = auth(); return a ? (home() || justPaid ? a.uid : 'later') : (location.hash === '#pass' ? 'signin' : ''); }
   function render() {
-    var a = auth(), id = ++renderId;
-    if (!a) { box.hidden = true; box.textContent = ''; shownFor = ''; return; }
-    shownFor = a.uid;
+    var a = auth(), id = ++renderId, w = want();
+    shownFor = w;
+    if (w === 'signin') {   // signed out, arrived from the landing page's pass card
+      box.hidden = false; box.textContent = '';
+      box.appendChild(el('p', 'small', 'Sign in to get the AI Helper Pass for your child.'));
+      return;
+    }
+    if (!a || w === 'later') { box.hidden = true; box.textContent = ''; return; }
     box.hidden = false; box.textContent = '';
     var h = el('h2', null, 'AI Helper Pass'); h.id = 'pass'; box.appendChild(h);
-    box.appendChild(el('p', 'small', 'A patient AI helper inside Contest Math, Spanish & Farsi, Code & Robots and Online Safety: hints one step at a time and practice chats. $19 once per learner, no subscription, up to 40 helper messages a day. Everything else in PrepQuest stays free.'));
+    box.appendChild(el('p', 'small', 'A patient AI helper inside Contest Math, Spanish & Farsi, Code & Robots and Online Safety: hints one step at a time and practice chats. ' + PRICE + ' Everything else in PrepQuest stays free.'));
     var note = el('p', 'small aibox');
     note.appendChild(el('b', null, 'The helper is an AI, not a person, and it can make mistakes. '));
     note.appendChild(D.createTextNode('It gets only the chat and the text on the quest screen, with names, emails and phone numbers taken out. '));
@@ -135,14 +144,26 @@
     }
     var b = el('button', 'btn go', 'Get the pass · $19'); b.type = 'button';
     var more = el('div', 'buynote'); more.hidden = true;
-    more.appendChild(el('p', 'small', 'One payment of $19 (plus sales tax where it applies) for ' + l.name + '. You pay on Stripe’s secure page (sold through Link); PrepQuest never sees your card. The pass turns on the AI helper for this learner only, up to 40 messages a day. You can ask for a refund through your receipt; a refunded pass turns off.'));
-    var go = el('button', 'btn', 'Continue to payment'); go.type = 'button';
+    more.appendChild(el('p', 'small', 'For ' + l.name + ': ' + PRICE + ' Sales tax is added where it applies. You pay on Stripe’s secure page; PrepQuest never sees your card.'));
+    more.appendChild(el('p', 'small', 'Not happy? Ask for a full refund within 14 days by replying to your receipt email. A refunded pass turns off.'));
+    more.appendChild(el('p', 'small', 'AI chats are processed by Anthropic, our AI provider, and are not stored by PrepQuest (only a reply someone taps “Report” on is kept for review). Names, emails and phone numbers are taken out before anything is sent.'));
+    var ok = el('input'); ok.type = 'checkbox';
+    var lab = el('label', 'check'), why = el('span', null, 'I’m ' + l.name + '’s parent or guardian. I agree that ' + l.name + '’s helper messages and the text on their quest screen are sent to Anthropic to write the replies, as the ');
+    var pp = el('a', null, 'privacy policy'); pp.href = '../privacy.html#ai-helper'; pp.target = '_blank'; pp.rel = 'noopener';
+    why.appendChild(pp); why.appendChild(D.createTextNode(' explains.'));
+    lab.appendChild(ok); lab.appendChild(why);
+    more.appendChild(lab);
+    var go = el('button', 'btn', 'Continue to payment'); go.type = 'button'; go.disabled = true;
+    ok.addEventListener('change', function () { go.disabled = !ok.checked; });
     go.addEventListener('click', function () {
+      if (!ok.checked) return;
       try { ss().setItem('pq.passFor', l.id); } catch (e) {}
       location.href = BUY + '?client_reference_id=' + encodeURIComponent(l.id);
     });
     more.appendChild(go);
-    b.addEventListener('click', function () { more.hidden = false; b.hidden = true; go.focus(); });
+    b.addEventListener('click', function () {
+      (W.PQ_GATE || function (f) { f(); })(function () { more.hidden = false; b.hidden = true; ok.focus(); });
+    });
     r.appendChild(b); r.appendChild(more);
     return r;
   }
@@ -173,8 +194,9 @@
   }
 
   // follow the page's own sign-in and sign-out (it keeps pq.auth up to date)
-  function tick() { var a = auth(); if ((a ? a.uid : '') !== shownFor) render(); }
+  function tick() { if (want() !== shownFor) render(); }
   setInterval(tick, 1500);
+  try { var appEl = D.getElementById('app'); if (appEl && W.MutationObserver) new MutationObserver(tick).observe(appEl, { attributes: true, attributeFilter: ['data-view'] }); } catch (e) {}
   D.addEventListener('visibilitychange', function () { if (D.visibilityState === 'visible' && auth()) render(); });
   render();
   if (location.hash === '#pass') setTimeout(function () { var h = D.getElementById('pass'); if (h) h.scrollIntoView({ block: 'start' }); }, 800);

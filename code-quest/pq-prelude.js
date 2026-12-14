@@ -1,6 +1,7 @@
 /* PrepQuest prelude (runs first, before the quest). Keeps each learner's saved data apart on this device: every storage
    name gets the learner's own prefix, and the names that change are noted so pq-sync.js can save them to the learner's
-   account. With no learner chosen on this device, the quest does not start: the page goes to the sign-in page.
+   account. Nobody signed in on this device: the quest runs as a guest (saved on this device only, under its own prefix,
+   with a small banner offering a grown-up's sign-in). Signed in but no learner chosen: the page goes to the Account page.
    Nothing in this file talks to a network. */
 (function () {
   'use strict';
@@ -16,13 +17,18 @@
   var lid = s && s.v === 1 && typeof s.lid === 'string' && /^[A-Za-z0-9_-]{6,64}$/.test(s.lid) ? s.lid : '';
   var testing = /[?&]pqtest=1\b/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   if (EDITION.indexOf('__') === 0) EDITION = 'public';
-  var NS = (EDITION === 'family' ? 'pqf:' : 'pq:') + (lid || '_none') + ':';
+  // a grown-up is signed in on this device when the Account page has left its sign-in note (pq.auth)
+  var signedIn = false;
+  try { var au = JSON.parse(realLS.getItem('pq.auth')); signedIn = !!(au && au.uid && au.rt); } catch (e) {}
+  // nobody signed in: play as a guest. Progress stays on this device; no sign-in, sync or AI calls (D1)
+  var guest = !lid && !testing && !!realLS && !signedIn && EDITION !== 'family';
+  var NS = (EDITION === 'family' ? 'pqf:' : 'pq:') + (lid || (guest ? 'guest' : '_none')) + ':';
   var pending = !!(s && s.pending);
-  W.__PQ_NS = NS; W.__PQ_LID = lid; W.__PQ_APP = APP; W.__PQ_EDITION = EDITION;
+  W.__PQ_NS = NS; W.__PQ_LID = lid; W.__PQ_APP = APP; W.__PQ_EDITION = EDITION; W.__PQ_GUEST = guest;
   W.__PQ_FROZEN = false;                    // true: drop the quest's writes (no learner yet, or about to reload)
   W.__PQ_PREPULL = !!lid && !pending;       // true until this learner's saved progress has been brought down
   W.__PQ_PL = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); // this page load
-  if (!lid && realLS && !testing) {
+  if (!lid && realLS && !testing && !guest) {               // signed in, nobody chosen yet: "Who's playing?"
     W.__PQ_FROZEN = true;
     try { location.replace(new URL(ACCOUNT + '?return=' + encodeURIComponent(location.href), location.href).href); } catch (e) {}
   }
@@ -49,13 +55,18 @@
 
   // the sign-in itself (Firebase) keeps its own names, shared by every learner on this device
   function shared(k) { return typeof k === 'string' && (k.indexOf('firebase:') === 0 || k === '__sak'); }
+  // no "bring your own AI key" in the public edition: the key's name reads as empty and is never saved (D3)
+  function banned(k) { return EDITION !== 'family' && /^familyApps\.anthropicKey\b/.test(String(k)); }
+  try {   // PrepQuest's own old copies only (pq:<learner>:...); the family apps' plain names are never touched
+    for (var bi = realLS ? realLS.length - 1 : -1; bi >= 0; bi--) { var bk = realLS.key(bi); if (bk && /^pq:[^:]+:familyApps\.anthropicKey\b/.test(bk)) realLS.removeItem(bk); }
+  } catch (e) {}
   function wrap(real, track) {
-    function keys() { var out = []; try { for (var i = 0; i < real.length; i++) { var k = real.key(i); if (k && k.indexOf(NS) === 0) out.push(k.slice(NS.length)); } } catch (e) {} return out; }
+    function keys() { var out = []; try { for (var i = 0; i < real.length; i++) { var k = real.key(i); if (k && k.indexOf(NS) === 0 && !banned(k.slice(NS.length))) out.push(k.slice(NS.length)); } } catch (e) {} return out; }
     function name(k) { k = String(k); return shared(k) ? k : NS + k; }
-    function set(k, v) { k = String(k); if (W.__PQ_FROZEN && !shared(k)) return; real.setItem(name(k), String(v)); if (track && !shared(k)) note(k); }
-    function del(k) { k = String(k); if (W.__PQ_FROZEN && !shared(k)) return; var had = real.getItem(name(k)) !== null; real.removeItem(name(k)); if (track && had && !shared(k)) note(k); }
+    function set(k, v) { k = String(k); if ((W.__PQ_FROZEN && !shared(k)) || banned(k)) return; real.setItem(name(k), String(v)); if (track && !shared(k)) note(k); }
+    function del(k) { k = String(k); if ((W.__PQ_FROZEN && !shared(k)) || banned(k)) return; var had = real.getItem(name(k)) !== null; real.removeItem(name(k)); if (track && had && !shared(k)) note(k); }
     var api = {
-      getItem: function (k) { return real.getItem(name(k)); },
+      getItem: function (k) { return banned(k) ? null : real.getItem(name(k)); },
       setItem: set,
       removeItem: del,
       clear: function () { keys().forEach(del); },
@@ -68,7 +79,7 @@
     // hasOwnProperty) works the way it does on the browser's own storage object.
     var proto = null; try { proto = Object.getPrototypeOf(real); } catch (e) {}
     var target = Object.create(proto || base);
-    function stored(p) { if (typeof p !== 'string') return null; try { return real.getItem(name(p)); } catch (e) { return null; } }
+    function stored(p) { if (typeof p !== 'string' || banned(p)) return null; try { return real.getItem(name(p)); } catch (e) { return null; } }
     return new Proxy(target, {
       get: function (t, p) {
         if (isApi(p)) return api[p];
@@ -140,6 +151,44 @@
     if (LK && LK.request) { var req = LK.request.bind(LK); LK.request = function (n) { var a = Array.prototype.slice.call(arguments); a[0] = NS + n; return req.apply(null, a); }; }
   } catch (e) {}
 
+  // ---- a new release took over this page (its service worker changed): save, then reload once so old and new files
+  // never run together. Only when an older worker controlled the page; at most once a minute (no reload loops).
+  try {
+    var swc = navigator.serviceWorker;
+    if (swc && swc.controller) {
+      swc.addEventListener('controllerchange', function () {
+        var last = 0; try { last = Number(realSS && realSS.getItem('pq.swReload')) || 0; } catch (e) {}
+        if (Date.now() - last < 60000) return;
+        try { realSS && realSS.setItem('pq.swReload', String(Date.now())); } catch (e) {}
+        try { W.__PQ_FLUSH_DIRTY(); } catch (e) {}
+        W.__PQ_FROZEN = true;
+        location.reload();
+      });
+    }
+  } catch (e) {}
+
+  // ---- a guest sees one calm line about where progress is kept, with a grown-up's way to sign in (D1) ----
+  if (guest) {
+    var showGuest = function () {
+      try {
+        if (!document.body || document.getElementById('pq-guest') || (realSS && realSS.getItem('pq.guestBannerOff'))) return;
+        var bar = document.createElement('div'); bar.id = 'pq-guest'; bar.setAttribute('role', 'note');
+        bar.setAttribute('style', 'display:block;margin:0;padding:7px 48px 7px 12px;position:relative;'
+          + 'background:#fff8e1;color:#2b2b2b;border-bottom:1px solid #ecd9a4;font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;text-align:left;z-index:2');
+        var t = document.createElement('span'); t.textContent = 'Playing as a guest. A grown-up can sign in to save progress on every device.';
+        var a = document.createElement('a'); a.textContent = 'Sign in';
+        a.href = new URL(ACCOUNT + '?return=' + encodeURIComponent(location.href), location.href).href;
+        a.setAttribute('style', 'color:#1f4f8a;font-weight:700;display:inline-block;padding:12px 6px;margin:-12px 0');
+        var x = document.createElement('button'); x.type = 'button'; x.textContent = '\u00d7'; x.setAttribute('aria-label', 'Hide this note');
+        x.setAttribute('style', 'position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;font-size:22px;line-height:1;color:#555;cursor:pointer');
+        x.onclick = function () { try { realSS && realSS.setItem('pq.guestBannerOff', '1'); } catch (e) {} if (bar.parentNode) bar.parentNode.removeChild(bar); };
+        bar.appendChild(t); bar.appendChild(document.createTextNode(' ')); bar.appendChild(a); bar.appendChild(x);
+        document.body.insertBefore(bar, document.body.firstChild);
+      } catch (e) {}
+    };
+    if (document.body) showGuest(); else document.addEventListener('DOMContentLoaded', showGuest);
+  }
+
   // ---- until this learner's progress is here, the page stays covered (the quest must not start from an old copy) ----
   if (W.__PQ_PREPULL && !testing) {
     var root = document.documentElement, cover = null, waitTimer = 0, offTimer = 0;
@@ -181,10 +230,10 @@
   try {
     var ls = W.localStorage, PLAN = 'familyApps.today.v1', ADDED = 'prepquest.planAdded.v1';
     var has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
-    var MINUTES = { math: 20, grammar: 15, music: 15, security: 15 };
+    var MINUTES = { math: 15, grammar: 15, music: 15, security: 15, code: 15, language: 10 };
     var DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
     var readObj = function (k) { try { var v = JSON.parse(ls.getItem(k)); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch (e) { return null; } };
-    if (lid && ls && has(MINUTES, APP)) {
+    if ((lid || guest) && ls && has(MINUTES, APP)) {
       var noteObj = readObj(ADDED);
       var added = noteObj && noteObj.apps && typeof noteObj.apps === 'object' && !Array.isArray(noteObj.apps) ? noteObj.apps : {};
       var plan = readObj(PLAN);
@@ -203,5 +252,5 @@
       }
     }
   } catch (e) {}
-  W.PREPQUEST = { app: APP, edition: EDITION, account: ACCOUNT, learner: lid ? { id: lid, name: (s && s.name) || '', pending: pending } : null };
+  W.PREPQUEST = { app: APP, edition: EDITION, account: ACCOUNT, guest: guest, learner: lid ? { id: lid, name: (s && s.name) || '', pending: pending } : null };
 })();
