@@ -9,7 +9,7 @@ worker its new cache version (so installed copies pick the helper up) and re-che
 
   python3 tools/pq_public_guard.py math-arena language-quest code-quest grammar-quest music-quest security-quest
 """
-import hashlib, os, re, shutil, sys
+import hashlib, json, os, re, shutil, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pq-ai.js')
@@ -43,7 +43,7 @@ def patch(folder, app):
     s = open(p, encoding='utf-8').read()
     o = s
     m = re.search(r'const FILES = (\[[^\]]*\]);', s)
-    files = eval(m.group(1))  # a plain JSON list of strings
+    files = json.loads(m.group(1))  # a plain JSON list of strings (never eval what is read from a file)
     if 'pq-ai.js' not in files:
         files = sorted(set(files + ['pq-ai.js']), key=lambda f: (f != './', f))
         s = s.replace(m.group(0), 'const FILES = ' + '[' + ','.join('"%s"' % f for f in files) + '];', 1)

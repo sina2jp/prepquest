@@ -34,10 +34,20 @@ What it enforces, per quest folder:
       things that belong to the device rather than to one learner: pq-prelude.js installs the prefix, pq-sync.js keeps
       its own bookkeeping outside it, and an app may remember a device-wide choice the same way. Using a family name
       there is what must not happen.
-  G6  The cache name's version matches what the precached files actually contain, so a changed file is picked up.
+  G6  The cache name's version matches what the precached files and the service worker's own code contain, so a
+      changed file or a changed worker is picked up.
+  G7  The page may only connect to PrepQuest's own services: every quest page's CSP connect-src is a subset of
+      'self', securetoken.googleapis.com, firestore.googleapis.com and the AI helper worker (the Account page may also
+      use identitytoolkit.googleapis.com). Anything else, above all api.anthropic.com, fails: the public edition has no
+      "bring your own key" AI, and this policy is what blocks it.
+  G8  No Nintendo / Zelda terms anywhere in the published site (names, keys, copy, README). Long base64 runs (encoded
+      audio and pictures) are skipped, so chance letter sequences inside them do not count.
+  G9  No family names: names listed one per line in tools/family_names.local.txt (git-ignored, never committed; or pass
+      --names=<file>) must not appear in any published file. Without that file the check is skipped, with a note.
 
-G1, G3, G4 and G6 are repaired in place. G2 and G5 are reported: they mean something in the build changed shape and
-wants a person to look.
+G1, G3, G4 and G6 are repaired in place. G2, G5, G7, G8 and G9 are reported: they mean something in the build changed
+shape and wants a person to look. G8 and G9 scan the whole site when the quest folders sit in a site root (a folder with
+index.html and account/), otherwise only the given folders; tools/ and the guard's own word lists are not scanned.
 """
 import hashlib
 import json
@@ -59,6 +69,19 @@ APPS = {
 # with whole prefixed names and are read whole rather than name by name.
 RAW_STORAGE_ALLOWED = {"pq-prelude.js", "pq-sync.js"}
 
+# G7: where a public page may connect (CSP connect-src)
+CONNECT_ALLOWED = {"'self'", "https://securetoken.googleapis.com", "https://firestore.googleapis.com",
+                   "https://prepquest-ai.sina2jp.workers.dev"}
+CONNECT_ALLOWED_ACCOUNT = CONNECT_ALLOWED | {"https://identitytoolkit.googleapis.com"}
+CSP_META = re.compile(r"""<meta\s+http-equiv=["']Content-Security-Policy["']\s+content=(?:"([^"]*)"|'([^']*)')""", re.I)
+
+# G8: Nintendo / Zelda words (a letter may not come right before; a suffix may follow: "hyruleSkin", "rupees")
+NINTENDO = re.compile(r"(?<![A-Za-z])(nintendo|zelda|hyrule|triforce|ocarina of time|keee?se|heart containers?|master sword"
+                      r"|deku|goron|korok|bokoblin|moblin|kokiri|ganon|epona|sheikah|rupee|navi(?![a-z]))", re.I)
+B64_CHAR = re.compile(r"[A-Za-z0-9+/=]")
+TEXT_SUFFIXES = {".js", ".mjs", ".html", ".css", ".json", ".md", ".txt", ".webmanifest", ".svg", ".xml", ".toml", ".sql", ".sh"}
+NAMES_FILE = pathlib.Path(__file__).resolve().parent / "family_names.local.txt"
+
 # Names that may be used past the prefix, because they belong to this device rather than to one learner.
 DEVICE_WIDE_NAME = re.compile(r"^(pq\.|firebase|__sak$|__PQ)")
 
@@ -79,15 +102,85 @@ SCRIPT_TAG = re.compile(r"<script\b([^>]*)>(.*?)</script>", re.S | re.I)
 SRC_ATTR = re.compile(r"""\bsrc\s*=\s*["']([^"']+)["']""", re.I)
 
 
-def precache_version(folder: pathlib.Path, files: list[str]) -> str:
-    """A 12-hex digest of what the service worker precaches, so the name changes when any of it changes."""
+def precache_version(folder: pathlib.Path, files: list[str], sw_text: str = "") -> str:
+    """A 12-hex digest of what the service worker precaches and of the worker's own code (without its CACHE line), so the
+    name changes when any of it changes and a new release always replaces the old caches."""
     h = hashlib.sha256()
+    h.update(re.sub(r"^const CACHE = '[^']*';$", "", sw_text, flags=re.M).encode())
     for name in sorted(files):
         target = "index.html" if name == "./" else name
         h.update(target.encode())
         p = folder / target
         h.update(p.read_bytes() if p.is_file() else b"\0missing")
     return h.hexdigest()[:12]
+
+
+def check_connect(page: pathlib.Path, label: str, allowed: set[str]) -> list[str]:
+    """G7: the page's CSP must exist and its connect-src (or default-src) may name only allowed sources."""
+    m = CSP_META.search(page.read_text(encoding="utf-8"))
+    if not m:
+        return [f"{label}: G7 no Content-Security-Policy meta"]
+    directives = {d.split()[0].lower(): d.split()[1:] for d in (m.group(1) or m.group(2) or "").split(";") if d.split()}
+    sources = directives.get("connect-src", directives.get("default-src", []))
+    extra = [s for s in sources if s not in allowed]
+    return [f"{label}: G7 connect-src allows {', '.join(extra)} (allowed: {', '.join(sorted(allowed))})"] if extra else []
+
+
+def scan_files(root: pathlib.Path):
+    """Published text files under root: not .git, node_modules or tools/ (the checkers hold the word lists)."""
+    for p in sorted(root.rglob("*")):
+        rel = p.relative_to(root).parts
+        if not p.is_file() or p.suffix.lower() not in TEXT_SUFFIXES:
+            continue
+        if any(x in (".git", "node_modules") for x in rel) or (rel and rel[0] == "tools"):
+            continue
+        yield p
+
+
+def outside_base64(text: str, start: int, end: int) -> bool:
+    """False when the match sits inside a long base64 run (encoded audio or pictures)."""
+    a, b = start, end
+    while a > 0 and B64_CHAR.match(text[a - 1]):
+        a -= 1
+    while b < len(text) and B64_CHAR.match(text[b]):
+        b += 1
+    return b - a < 64
+
+
+def check_words(roots: list[pathlib.Path], names_file: pathlib.Path, site: bool) -> tuple[list[str], list[str]]:
+    """G8 Nintendo terms and G9 family names in published text files. Returns (failures, notes)."""
+    bad: list[str] = []
+    notes: list[str] = []
+    names: list[str] = []
+    if names_file.is_file():
+        names = [n.strip() for n in names_file.read_text(encoding="utf-8").splitlines() if n.strip() and not n.startswith("#")]
+    else:
+        notes.append(f"G9 family-name check skipped: no {names_file} (one name per line, git-ignored)")
+    family = re.compile(r"(?<![\w])(" + "|".join(re.escape(n) for n in names) + r")(?![\w])", re.I) if names else None
+    seen: set[pathlib.Path] = set()
+    for root in roots:
+        for p in scan_files(root):
+            if p in seen:
+                continue
+            seen.add(p)
+            try:
+                text = p.read_text(encoding="utf-8")
+            except (UnicodeDecodeError, OSError):
+                continue
+            label = str(p.relative_to(root if site else root.parent))
+            hits: dict[str, int] = {}
+            for m in NINTENDO.finditer(text):
+                if outside_base64(text, m.start(), m.end()):
+                    k = m.group(1).lower()
+                    hits[k] = hits.get(k, 0) + 1
+            for k, n in sorted(hits.items()):
+                bad.append(f"{label}: G8 Nintendo term '{k}' x{n}")
+            if family:
+                count = sum(1 for m in family.finditer(text) if outside_base64(text, m.start(), m.end()))
+                if count:
+                    # never print the name itself
+                    bad.append(f"{label}: G9 {count} occurrence(s) of a name from the family-names list")
+    return bad, notes
 
 
 def check_quest(folder: pathlib.Path, app: str, fix: bool) -> tuple[list[str], list[str]]:
@@ -121,6 +214,10 @@ def check_quest(folder: pathlib.Path, app: str, fix: bool) -> tuple[list[str], l
                 bad.append(f"{folder.name}: G2 an inline script before pq-prelude.js touches storage")
         if not seen_prelude:
             bad.append(f"{folder.name}: G2 index.html never loads pq-prelude.js")
+
+    # ---- G7: where the page may connect -------------------------------------------------------------
+    if index.is_file():
+        bad += check_connect(index, f"{folder.name}/index.html", CONNECT_ALLOWED)
 
     # ---- G5: who reaches the real store -----------------------------------------------------------
     for p in sorted(folder.rglob("*")):
@@ -160,7 +257,7 @@ def check_quest(folder: pathlib.Path, app: str, fix: bool) -> tuple[list[str], l
     files = json.loads(files_match.group(1))
 
     want_prefix = f"pq-{app}-public-"
-    ver = precache_version(folder, files)
+    ver = precache_version(folder, files, sw)
     cache_match = re.search(r"const CACHE = '([^']+)';", sw)
     if not cache_match:
         bad.append(f"{folder.name}: G3 sw.js has no CACHE name")
@@ -175,16 +272,16 @@ def check_quest(folder: pathlib.Path, app: str, fix: bool) -> tuple[list[str], l
         else:
             bad.append(f"{folder.name}: {why} (is {cache_now}, want {want_prefix}{ver})")
 
-    # the clean-up filter must only ever match this edition's own caches
-    filt = re.search(r"startsWith\('([^']+)'\)", sw)
-    if not filt:
+    # the clean-up filter (and the install step's "is this an update?" test) must only ever match this edition's caches
+    filters = re.findall(r"startsWith\('([^']+)'\)", sw)
+    if not filters:
         bad.append(f"{folder.name}: G3 sw.js has no cache clean-up filter")
-    elif filt.group(1) != want_prefix:
+    for wrong in sorted(set(f for f in filters if f != want_prefix)):
         if fix:
-            sw = sw.replace(f"startsWith('{filt.group(1)}')", f"startsWith('{want_prefix}')", 1)
-            fixed.append(f"{folder.name}: G3 clean-up filter '{filt.group(1)}' -> '{want_prefix}' (it was deleting the family edition's caches)")
+            sw = sw.replace(f"startsWith('{wrong}')", f"startsWith('{want_prefix}')")
+            fixed.append(f"{folder.name}: G3 cache filter '{wrong}' -> '{want_prefix}' (it could touch the family edition's caches)")
         else:
-            bad.append(f"{folder.name}: G3 clean-up filter is '{filt.group(1)}', want '{want_prefix}'")
+            bad.append(f"{folder.name}: G3 cache filter is '{wrong}', want '{want_prefix}'")
 
     # ---- G4: the namespace and sign-in scripts are network-first ------------------------------------
     nf = re.search(r"const NETWORK_FIRST = (\[[^\]]*\]);", sw)
@@ -230,8 +327,22 @@ def main() -> int:
         all_bad += bad
         all_fixed += fixed
 
+    # G7 for the Account page, G8/G9 for the whole site when the quests sit in a site root, else for the given folders
+    folders = [pathlib.Path(a).resolve() for a in args]
+    parents = {f.parent for f in folders}
+    site = parents.pop() if len(parents) == 1 else None
+    if site and not ((site / "index.html").is_file() and (site / "account").is_dir()):
+        site = None
+    if site and (site / "account" / "index.html").is_file():
+        all_bad += check_connect(site / "account" / "index.html", "account/index.html", CONNECT_ALLOWED_ACCOUNT)
+    names_arg = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--names=")), None)
+    word_bad, notes = check_words([site] if site else folders, pathlib.Path(names_arg) if names_arg else NAMES_FILE, bool(site))
+    all_bad += word_bad
+
     for line in all_fixed:
         print("  repaired:", line)
+    for line in notes:
+        print("  note:    ", line)
     for line in all_bad:
         print("  FAILED:  ", line)
 
