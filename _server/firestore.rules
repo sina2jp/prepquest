@@ -1,0 +1,100 @@
+rules_version = '2';
+// PrepQuest: who can read and change what.
+// - Every account is a learner with the same rights (own plan, own progress).
+// - A child under 13 is either a learner on a parent's account ("kid-managed"), or signs in with their own account
+//   ("kid-own") and stays "pending" (nothing saved in the cloud) until a parent signs in with the email the child gave
+//   and approves.
+// - A parent sees a child's progress (to review, export or delete it), approves, invites a second parent, or leaves.
+//   A parent changes a child's progress only for a child on a parent's account (that is where the child plays).
+// - Nobody else can read anything. There is no admin role.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function myEmail() { return signedIn() && request.auth.token.email is string ? request.auth.token.email.lower() : ''; }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    function learnerPath(lid) { return /databases/$(db)/documents/learners/$(lid); }
+    function L(lid) { return get(learnerPath(lid)).data; }
+    function owns(d) { return signedIn() && d.owner == me(); }
+    function parentOf(d) { return signedIn() && me() in d.parents; }
+    // who plays this learner: its own account, or for a child on a parent's account, any of its parents
+    function plays(d) { return owns(d) || (d.kind == 'kid-managed' && parentOf(d)); }
+    function goodName(n) { return n is string && n.size() >= 1 && n.size() <= 24; }
+    function goodEmail(e) { return e is string && e.size() <= 120 && e.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') && e == e.lower(); }
+    function goodPlan(d) { return !('plan' in d) || (d.plan is map && d.plan.size() <= 8); }
+    function changedOnly(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function mine() { return exists(learnerPath(me())); }
+    function grownUp() { return mine() && L(me()).kind == 'self'; }
+    function child() { return mine() && L(me()).kind == 'kid-own'; }
+
+    match /learners/{lid} {
+      allow read: if owns(resource.data) || parentOf(resource.data)
+        || (verified() && resource.data.status == 'pending' && resource.data.parentEmail == myEmail());
+
+      allow create: if signedIn() && goodName(request.resource.data.name) && goodPlan(request.resource.data)
+        && request.resource.data.owner == me() && request.resource.data.createdAt == request.time && (
+          // A: 13 or older, for themselves
+          (lid == me() && request.resource.data.kind == 'self' && request.resource.data.under13 == false
+            && request.resource.data.status == 'active' && request.resource.data.parents == []
+            && request.resource.data.keys().hasOnly(['owner', 'name', 'kind', 'under13', 'status', 'parents', 'createdAt', 'plan']))
+          // B: a child with their own account: pending until a parent approves
+          || (lid == me() && request.resource.data.kind == 'kid-own' && request.resource.data.under13 == true
+            && request.resource.data.status == 'pending' && request.resource.data.parents == []
+            && goodEmail(request.resource.data.parentEmail) && request.resource.data.parentEmail != myEmail()
+            && request.resource.data.keys().hasOnly(['owner', 'name', 'kind', 'under13', 'status', 'parents', 'parentEmail', 'createdAt', 'plan']))
+          // C: a child on a parent's account (the parent signed up for themselves first)
+          || (lid != me() && request.resource.data.kind == 'kid-managed' && request.resource.data.under13 == true
+            && request.resource.data.status == 'active' && request.resource.data.parents == [me()] && grownUp()
+            && request.resource.data.keys().hasOnly(['owner', 'name', 'kind', 'under13', 'status', 'parents', 'createdAt', 'plan']))
+        );
+
+      allow update: if
+        // whoever plays this learner renames it or changes its daily plan
+        (plays(resource.data) && changedOnly(['name', 'plan']) && goodName(request.resource.data.name) && goodPlan(request.resource.data))
+        // a child who typed the wrong parent email fixes it while still pending
+        || (owns(resource.data) && resource.data.status == 'pending' && changedOnly(['parentEmail'])
+            && goodEmail(request.resource.data.parentEmail) && request.resource.data.parentEmail != myEmail())
+        // the parent whose email the child gave approves (not a child's own account)
+        || (verified() && resource.data.status == 'pending' && resource.data.parentEmail == myEmail() && !child()
+            && request.resource.data.status == 'active' && request.resource.data.parents == [me()]
+            && !('parentEmail' in request.resource.data) && changedOnly(['status', 'parents', 'parentEmail']))
+        // a parent invited by another parent joins (not a child's own account)
+        || (verified() && resource.data.status == 'active' && resource.data.under13 == true && !parentOf(resource.data) && !child()
+            && exists(/databases/$(db)/documents/invites/$(lid + '__' + myEmail()))
+            && request.resource.data.parents == resource.data.parents.concat([me()]) && resource.data.parents.size() < 4
+            && changedOnly(['parents']))
+        // a parent leaves (another parent stays, or the child plays on their own account); the owner cannot leave
+        || (parentOf(resource.data) && resource.data.owner != me()
+            && request.resource.data.parents == resource.data.parents.removeAll([me()])
+            && (resource.data.kind == 'kid-own' || resource.data.parents.size() > 1) && changedOnly(['parents']));
+
+      // the learner deletes their own data; a parent deletes a child's data
+      allow delete: if owns(resource.data) || parentOf(resource.data);
+
+      // saved progress, one document per saved name ('keys': this edition, 'fkeys': the family edition): written only by
+      // whoever plays this learner, and only once active; t is always the server's time, so a device asks "what changed since t"
+      match /{coll}/{k} {
+        allow read: if coll in ['keys', 'fkeys'] && (owns(L(lid)) || parentOf(L(lid)));
+        allow create, update: if coll in ['keys', 'fkeys'] && plays(L(lid)) && L(lid).status == 'active'
+          && request.resource.data.keys().hasOnly(['v', 'z', 'd', 't'])
+          && request.resource.data.t == request.time
+          && (!('v' in request.resource.data) || (request.resource.data.v is string && request.resource.data.v.size() < 900000))
+          && (!('z' in request.resource.data) || (request.resource.data.z is string && request.resource.data.z.size() < 900000))
+          && (!('d' in request.resource.data) || request.resource.data.d == true);
+        allow delete: if coll in ['keys', 'fkeys'] && (owns(L(lid)) || parentOf(L(lid)));
+      }
+    }
+
+    // a parent invites a second parent by email; the invited person accepts by signing in with that email
+    match /invites/{id} {
+      allow create, update: if signedIn() && request.resource.data.lid is string && goodEmail(request.resource.data.email)
+        && request.resource.data.email != myEmail()
+        && id == request.resource.data.lid + '__' + request.resource.data.email
+        && parentOf(L(request.resource.data.lid)) && request.resource.data.by == me()
+        && goodName(request.resource.data.name) && (!('who' in request.resource.data) || goodName(request.resource.data.who))
+        && request.resource.data.t == request.time
+        && request.resource.data.keys().hasOnly(['lid', 'email', 'by', 'name', 'who', 't']);
+      allow read, delete: if signedIn() && (resource.data.by == me() || (verified() && resource.data.email == myEmail()));
+    }
+  }
+}
