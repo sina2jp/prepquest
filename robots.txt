@@ -1,0 +1,7 @@
+# PrepQuest. Crawlers read robots.txt only at a site's root, so this copy matters only if PrepQuest moves to its own origin.
+# Pages that should stay out of search carry <meta name="robots" content="noindex"> instead of a Disallow rule,
+# because a Disallow rule would stop crawlers from ever seeing that tag.
+User-agent: *
+Allow: /
+
+Sitemap: https://sina2jp.github.io/prepquest/sitemap.xml

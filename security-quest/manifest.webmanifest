@@ -1,6 +1,7 @@
 {
- "name": "Security \u00b7 PrepQuest",
- "short_name": "Security",
+ "name": "Online Safety · PrepQuest",
+ "short_name": "Online Safety",
+ "description": "How websites work and how they are kept safe, on pretend sites.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
@@ -11,6 +12,16 @@
    "src": "../assets/icon.svg",
    "sizes": "any",
    "type": "image/svg+xml"
+  },
+  {
+   "src": "../assets/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "../assets/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
   }
  ]
 }

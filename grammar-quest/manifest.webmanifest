@@ -1,6 +1,7 @@
 {
- "name": "Grammar & Spelling \u00b7 PrepQuest",
- "short_name": "Grammar & Sp",
+ "name": "Grammar & Spelling · PrepQuest",
+ "short_name": "Grammar",
+ "description": "Weekly spelling lists and 41 grammar skills for grades 3 to 5, with memory checks and word games.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
@@ -11,6 +12,16 @@
    "src": "../assets/icon.svg",
    "sizes": "any",
    "type": "image/svg+xml"
+  },
+  {
+   "src": "../assets/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "../assets/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
   }
  ]
 }

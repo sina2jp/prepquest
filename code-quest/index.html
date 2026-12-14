@@ -14,15 +14,20 @@ setTimeout(function(){if(window.__stage!=='mounted'){out('Code Quest did not fin
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://securetoken.googleapis.com https://firestore.googleapis.com https://prepquest-ai.sina2jp.workers.dev; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
-<title>Code Quest · PrepQuest</title>
-<meta name="description" content="Learn vibe coding and game making with Glim: build apps and games by prompting an AI, step by step.">
+<title>Code &amp; Robots · PrepQuest</title>
+<meta name="description" content="Build small games step by step, and program a robot in the simulator or on a real mBot2.">
+<meta property="og:title" content="Code &amp; Robots · PrepQuest">
+<meta property="og:description" content="Build small games step by step, and program a robot in the simulator or on a real mBot2.">
+<meta property="og:image" content="https://sina2jp.github.io/prepquest/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f2a1d">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="../assets/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Code Quest">
+<meta name="apple-mobile-web-app-title" content="Code &amp; Robots">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="app.css">
 <script>
@@ -37,9 +42,9 @@ window.CQ_SHOW_ERROR=show;window.addEventListener('error',function(e){show('Erro
 <body>
 <div id="poster" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(900px 500px at 70% 0%,rgba(255,236,170,.3),transparent 60%),linear-gradient(180deg,#1f4a2e,#0f2a1d 55%,#0b1f15);color:#f3ead2;font-family:Georgia,serif;text-align:center;padding:20px">
   <div style="font-size:54px;font-weight:700;color:#f0d58a;text-shadow:0 2px 0 #3e2716,0 4px 14px rgba(0,0,0,.5);letter-spacing:.03em">Code Quest</div>
-  <div style="font-size:19px;max-width:520px;line-height:1.4">Build apps and games by playing songs (prompts) to an AI. Glim teaches you, step by step.</div>
+  <div style="font-size:19px;max-width:520px;line-height:1.4">Build small games step by step, and program a robot in the simulator or on a real mBot2. Glim shows you how.</div>
   <div style="display:flex;gap:12px;margin-top:8px;font-family:system-ui,sans-serif;font-weight:700;font-size:15px">
-    <span style="padding:8px 14px;border:1.5px solid rgba(240,213,138,.5);border-radius:12px;background:rgba(0,0,0,.25)">Vibe Coding Trail &middot; 28 steps</span>
+    <span style="padding:8px 14px;border:1.5px solid rgba(240,213,138,.5);border-radius:12px;background:rgba(0,0,0,.25)">Robot missions</span>
     <span style="padding:8px 14px;border:1.5px solid rgba(240,213,138,.5);border-radius:12px;background:rgba(0,0,0,.25)">Game Builder Trail &middot; 16 steps</span>
   </div>
   <div style="font-family:system-ui,sans-serif;font-size:14px;opacity:.75;margin-top:14px">Loading the forest&hellip;</div>

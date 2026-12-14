@@ -1,7 +1,7 @@
 {
- "name": "Contest Math",
+ "name": "Contest Math · PrepQuest",
  "short_name": "Contest Math",
- "description": "AMC 8 and Math Kangaroo practice, one problem at a time.",
+ "description": "Practice in the style of AMC 8 and Math Kangaroo, one lesson page a day.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
@@ -13,6 +13,16 @@
    "src": "../assets/icon.svg",
    "sizes": "any",
    "type": "image/svg+xml"
+  },
+  {
+   "src": "../assets/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "../assets/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
   }
  ]
 }

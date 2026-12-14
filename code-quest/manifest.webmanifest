@@ -1,7 +1,7 @@
 {
- "name": "Code Quest",
- "short_name": "Code Quest",
- "description": "Learn vibe coding and game making with Navi, step by step.",
+ "name": "Code & Robots · PrepQuest",
+ "short_name": "Code & Robots",
+ "description": "Build small games step by step, and program a robot in the simulator or on a real mBot2.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
@@ -10,20 +10,19 @@
  "theme_color": "#0f2a1d",
  "icons": [
   {
-   "src": "icons/icon-192.png",
+   "src": "../assets/icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  },
+  {
+   "src": "../assets/icon-192.png",
    "sizes": "192x192",
    "type": "image/png"
   },
   {
-   "src": "icons/icon-512.png",
+   "src": "../assets/icon-512.png",
    "sizes": "512x512",
    "type": "image/png"
-  },
-  {
-   "src": "icons/maskable-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "maskable"
   }
  ]
 }
