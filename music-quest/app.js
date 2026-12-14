@@ -654,7 +654,7 @@
       rh: 'C4:q C4:q C4:q G3:q | A3:q A3:q G3:h | E4:q E4:q D4:q D4:q | C4:w' },
     { id: 'jingle_bells', title: 'Jingle Bells', ts: '4/4', bpm: 112, key: 'C major', src: 'Pierpont', level: 3,
       rh: 'E4:q E4:q E4:h | E4:q E4:q E4:h | E4:q G4:q C4:q. D4:e | E4:w | F4:q F4:q F4:q. F4:e | F4:q E4:q E4:q E4:e E4:e | E4:q D4:q D4:q E4:q | D4:h G4:h' },
-    { id: 'happy_birthday', title: 'Happy Birthday', ts: '3/4', bpm: 100, key: 'C major', src: 'folk (public domain)', level: 3,
+    { id: 'happy_birthday', title: 'Happy Birthday', ts: '3/4', bpm: 100, key: 'C major', src: 'Mildred J. Hill and Patty Hill, 1893 (public domain)', level: 3,
       rh: 'G3:e. G3:s | A3:q G3:q C4:q | B3:h G3:e. G3:s | A3:q G3:q D4:q | C4:h G3:e. G3:s | G4:q E4:q C4:q | B3:q A3:q F4:e. F4:s | E4:q C4:q D4:q | C4:h.' },
     { id: 'minuet_g', title: 'Minuet in G', ts: '3/4', bpm: 104, key: 'G major', src: 'Petzold', level: 4,
       rh: 'D5:q G4:e A4:e B4:e C5:e | D5:q G4:q G4:q | E5:q C5:e D5:e E5:e F#5:e | G5:q G4:q G4:q | C5:q D5:e C5:e B4:e A4:e | B4:q C5:e B4:e A4:e G4:e | F#4:q G4:e A4:e B4:e G4:e | A4:h.' },
