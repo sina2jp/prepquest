@@ -73,7 +73,7 @@
  *   progress  finishUnit(app): +2 shards, +10 gems. beatBoss(app): +3 shards, +25 gems.
  *   effort    comeback(app): +1 (solved after a miss, or finished after Help), at most 3 a day per app;
  *             +1 at every 3-day streak in an app (automatic).
- *   secret    secret(app): +1 per Gold Spider.
+ *   secret    secret(app): +1 per Golden Beetle.
  *   gems    answer(app, correct, lessonId): +1 per correct answer, at most 20 per lesson; +50 "Crown Day" once a
  *             day when he earned shards in every app in the set that day (automatic).
  *   Anti-gaming: nothing counts while idle or hidden; 3+ wrong answers within 5 s (rapid guessing) pause shards and
@@ -817,9 +817,9 @@
   function comeback(app, reason) {
     return earn(app, 'effort', settings().points.comeback, reason || 'Kept going after a miss', { tag: 'comeback' });
   }
-  /** A secret (a Gold Spider token): +1 shard. Never blocked. */
+  /** A secret (a Golden Beetle token): +1 shard. Never blocked. */
   function secret(app, reason) {
-    return earn(app, 'secret', settings().points.secret, reason || 'Found a Gold Spider', { tag: 'secret' });
+    return earn(app, 'secret', settings().points.secret, reason || 'Found a Golden Beetle', { tag: 'secret' });
   }
   /**
    * Every answer goes through here: 3+ wrong answers within 5 s start a 60 s cool-down (no shards, no gems);
@@ -1823,7 +1823,7 @@
           moved.gems = gems;
         }
         if (tokens > 0 && !m.tokens) {
-          addEvent(w, app, 'secret', tokens, 'Gold Spider tokens saved before the wallet', 'migrate');
+          addEvent(w, app, 'secret', tokens, 'Golden Beetle tokens saved before the wallet', 'migrate');
           m.tokens = iso(now());
           moved.tokens = tokens;
         }
