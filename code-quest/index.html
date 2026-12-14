@@ -1,28 +1,61 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer">
+<script>
+/* Boot guard: FIRST script. Prints any startup error as plain text straight into the page (no CSS, no body needed),
+   and after 15 s without "mounted" prints the boot-stage log. */
+(function(){window.__stage='head';window.__bootLog=[];var t0=Date.now();function lg(m){window.__bootLog.push(((Date.now()-t0)/1000).toFixed(1)+'s '+m)}window.__cqLog=lg;
+function out(msg){try{var d=document.getElementById('cq-boot-err');if(!d){d=document.createElement('pre');d.id='cq-boot-err';d.setAttribute('style','position:fixed;left:6px;right:6px;bottom:6px;max-height:60vh;overflow:auto;z-index:2147483647;background:#2b0f0f;color:#ffe3e3;font:12px/1.4 monospace;padding:10px;border:2px solid #e08a2c;white-space:pre-wrap;margin:0');(document.body||document.documentElement).appendChild(d)}d.textContent+=msg+'\n'}catch(e){try{document.documentElement.appendChild(document.createTextNode(' '+msg))}catch(e2){}}}
+window.CQ_BOOT_OUT=out;
+window.addEventListener('error',function(e){if(e.target&&e.target!==window&&e.target.tagName){lg('resource failed: '+e.target.tagName);return}var m='Error: '+(e.message||e)+' ('+String(e.filename||'').split('/').pop()+':'+(e.lineno||0)+':'+(e.colno||0)+') stage='+window.__stage;lg(m);if(window.CQ_PREVIEW||/debug=1/.test(location.search)||window.__stage!=='mounted')out(m+(e.error&&e.error.stack?'\n'+String(e.error.stack).slice(0,600):''))},true);
+window.addEventListener('unhandledrejection',function(e){var r=e.reason;var m='Unhandled promise: '+(r&&r.message||r)+' stage='+window.__stage;lg(m);if(window.CQ_PREVIEW||/debug=1/.test(location.search)||window.__stage!=='mounted')out(m)},true);
+setTimeout(function(){if(window.__stage!=='mounted'){out('Code Quest did not finish starting (stage='+window.__stage+'). Boot log:\n'+window.__bootLog.join('\n'))}},15000);lg('head script ran')})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Code Quest · PrepQuest</title>
+<meta name="description" content="Learn vibe coding and game making with Glim: build apps and games by prompting an AI, step by step.">
+<meta name="theme-color" content="#0f2a1d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Code Quest">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="app.css">
+<script>
+/* Error overlay: in the preview (or with ?debug=1) any startup error is printed on screen; otherwise a friendly note. */
+(function(){function show(m,st){try{var dbg=window.CQ_PREVIEW||/debug=1/.test(location.search);var b=document.getElementById('cq-err');if(!b){b=document.createElement(dbg?'pre':'div');b.id='cq-err';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;max-height:45vh;overflow:auto;z-index:99999;background:#2b0f0f;color:#ffe3e3;font:12px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:2px solid #e08a2c;border-radius:10px;white-space:pre-wrap';(document.body||document.documentElement).appendChild(b);if(!dbg){b.style.font='700 15px system-ui,sans-serif';b.textContent='Oops, something went wrong. Reloading usually fixes it.';return;}}if(b.tagName==='PRE')b.textContent+=String(m)+(st?'\n'+st:'')+'\n\n';}catch(e){}}
+window.CQ_SHOW_ERROR=show;window.addEventListener('error',function(e){show('Error: '+e.message+' ('+(e.filename||'').split('/').pop()+':'+e.lineno+')',e.error&&e.error.stack)});window.addEventListener('unhandledrejection',function(e){var r=e.reason;show('Unhandled promise: '+(r&&r.message||r),r&&r.stack)});})();
+</script>
+<script src="pq-prelude.js"></script><script src="pq-sync.js" async></script>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0f1d36">
-<title>Code & robots · PrepQuest</title>
-
-<link rel="icon" href="../assets/icon.svg">
-<link rel="stylesheet" href="../site.css">
+<script src="pq-nosync.js"></script>
 </head>
 <body>
-<header class="top"><div class="wrap bar"><a class="logo" href=".././"><img src="../assets/icon.svg" alt="" width="40" height="40">PrepQuest</a><a class="btn" href=".././#quests">Start free</a></div></header>
-<main><section><div class="wrap doc">
-<h1>Code & robots: coming soon</h1>
-<p>This quest is being prepared for PrepQuest. Three quests are open now.</p>
-<p><a class="btn" href="../#quests">Back to the quests</a></p>
-</div></section></main>
-<footer><div class="wrap">
-<p><a href="../privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="../terms.html">Terms</a></p>
-<p>AMC 8 and Math Kangaroo are the names of contests run by their own organizers. PrepQuest is independent practice and is not affiliated with or endorsed by them.</p>
-<p>© PrepQuest. Preview edition.</p>
-</div></footer>
+<div id="poster" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(900px 500px at 70% 0%,rgba(255,236,170,.3),transparent 60%),linear-gradient(180deg,#1f4a2e,#0f2a1d 55%,#0b1f15);color:#f3ead2;font-family:Georgia,serif;text-align:center;padding:20px">
+  <div style="font-size:54px;font-weight:700;color:#f0d58a;text-shadow:0 2px 0 #3e2716,0 4px 14px rgba(0,0,0,.5);letter-spacing:.03em">Code Quest</div>
+  <div style="font-size:19px;max-width:520px;line-height:1.4">Build apps and games by playing songs (prompts) to an AI. Glim teaches you, step by step.</div>
+  <div style="display:flex;gap:12px;margin-top:8px;font-family:system-ui,sans-serif;font-weight:700;font-size:15px">
+    <span style="padding:8px 14px;border:1.5px solid rgba(240,213,138,.5);border-radius:12px;background:rgba(0,0,0,.25)">Vibe Coding Trail &middot; 28 steps</span>
+    <span style="padding:8px 14px;border:1.5px solid rgba(240,213,138,.5);border-radius:12px;background:rgba(0,0,0,.25)">Game Builder Trail &middot; 16 steps</span>
+  </div>
+  <div style="font-family:system-ui,sans-serif;font-size:14px;opacity:.75;margin-top:14px">Loading the forest&hellip;</div>
+</div>
+<div id="app"></div>
+<noscript><p style="color:#fff;padding:20px">Code Quest needs JavaScript turned on.</p></noscript>
+<script>window.__stage="parsed";window.__cqLog&&window.__cqLog("body parsed")</script>
+
+
+
+
+<script>window.__stage="kit";window.__cqLog&&window.__cqLog("kit scripts ran")</script>
+<script src="family-wallet.js"></script>
+<script>window.__cqLog&&window.__cqLog("family-wallet.js ran: "+(!!window.FamilyWallet))</script>
+<script src="family-sync.js"></script>
+<script>window.__stage="modules";window.__cqLog&&window.__cqLog("family-sync.js ran: "+(!!window.FamilySync))</script>
+<script src="app.js"></script>
 </body>
 </html>

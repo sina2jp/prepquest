@@ -1,0 +1,17 @@
+{
+ "name": "Spanish & Farsi · PrepQuest",
+ "short_name": "Spanish & Farsi",
+ "description": "Speak-first Spanish and Farsi lessons for kids.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0b1f15",
+ "theme_color": "#0f2a1d",
+ "icons": [
+  {
+   "src": "../assets/icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
+}
