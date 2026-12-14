@@ -2,19 +2,34 @@ name = "prepquest-ai"
 main = "src/worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
+# Wrangler replaces the Worker's dashboard variables with [vars] below on every deploy unless this is true. Keep it, and
+# still prefer secrets for FREE_UIDS, FREE_EMAILS and PAYMENT_LINK_ID (secrets always survive deploys): see cto-deploy.md.
+keep_vars = true
 
 [vars]
 ORIGINS = "https://sina2jp.github.io"
 DAILY_MESSAGES = "40"
 DAILY_BUDGET_USD = "3"
+# one learner's AI spending per day, a backstop under the 40-message limit (very long messages hit it first)
+LEARNER_DAILY_USD = "0.25"
 MODEL = "claude-haiku-5-5"
-PRICE_IN = "0.10"
-PRICE_OUT = "0.50"
-# FREE_UIDS = "<family Firebase uids, comma separated>"   (set in the dashboard, not here)
-# PAYMENT_LINK_ID = "plink_..."                            (set in the dashboard)
+# USD per million tokens. Deliberately high (Claude Haiku 4.5 list price) until the owner confirms the real price of MODEL
+# in the Anthropic console; then set both to that price. Too high only pauses the helper early; too low under-counts the bill.
+PRICE_IN = "1.00"
+PRICE_OUT = "5.00"
+# retention: message counts (days), reported replies (days); the cron below deletes older rows every night
+USAGE_DAYS = "7"
+REPORT_DAYS = "90"
+# Set as secrets, not here (they survive deploys and stay out of the repo):
+#   npx wrangler secret put FREE_UIDS          family Firebase uids, comma separated
+#   npx wrangler secret put FREE_EMAILS        family Google emails (verified sign-ins), comma separated
+#   npx wrangler secret put PAYMENT_LINK_ID    plink_... of the $19 pass (required: without it no pass is granted)
+
+[triggers]
+crons = ["17 10 * * *"]   # nightly clean-up, 10:17 UTC (about 2-3 am in California)
 
 [[d1_databases]]
 binding = "DB"
 database_name = "prepquest-ai"
 database_id = "a393ca27-0d08-4bef-9aff-46e75b86c96f"
-# secrets (set in the dashboard, never in this file): ANTHROPIC_KEY, STRIPE_WEBHOOK_SECRET
+# secrets (set with `npx wrangler secret put`, never in this file): ANTHROPIC_KEY, STRIPE_WEBHOOK_SECRET
