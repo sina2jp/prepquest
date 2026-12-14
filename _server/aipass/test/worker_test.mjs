@@ -12,7 +12,7 @@ const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).to
 function token(uid, opts = {}) {
   const now = Math.floor(Date.now() / 1000);
   const h = b64({ alg: 'RS256', kid: opts.kid || 'k1', typ: 'JWT' });
-  const p = b64({ aud: opts.aud || PROJECT, iss: 'https://securetoken.google.com/' + PROJECT, sub: uid, iat: now - 10, exp: opts.exp || now + 3600, email: uid + '@example.com' });
+  const p = b64({ aud: opts.aud || PROJECT, iss: 'https://securetoken.google.com/' + PROJECT, sub: uid, iat: now - 10, exp: opts.exp || now + 3600, email: opts.email || uid + '@example.com', email_verified: opts.verified !== false });
   const sig = crypto.sign('RSA-SHA256', Buffer.from(h + '.' + p), opts.key || privateKey).toString('base64url');
   return h + '.' + p + '.' + sig;
 }
@@ -24,6 +24,8 @@ const learners = {
   ADULT000001: { owner: 'ADULT000001', kind: 'self', status: 'active', parents: [], name: 'Sam' },
   KIDFAMILY01: { owner: 'FAMILY0001', kind: 'self', status: 'active', parents: [], name: 'Dad' },
   FAMKIDOWN01: { owner: 'FAMKID0001', kind: 'kid-own', status: 'active', parents: ['FAMILY0001'], name: 'Soren' },
+  MAILKIDOWN1: { owner: 'MAILKID001', kind: 'kid-own', status: 'active', parents: ['FAMILY0001'], name: 'Kai' },
+  MOMSELF0001: { owner: 'MOM0000001', kind: 'self', status: 'active', parents: [], name: 'Mom' },
 };
 const anthropicCalls = [];
 let anthropicFails = false, anthropicReply = 'Good try! What did you get for 3 x 4?';
@@ -46,7 +48,7 @@ async function outbound(req) {
   return new Response('unexpected ' + req.url, { status: 599 });
 }
 const WEBHOOK_SECRET = 'whsec_test_123';
-const base = { STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET, FREE_UIDS: 'FAMILY0001, FAMKID0001', DAILY_MESSAGES: '3', DAILY_BUDGET_USD: '1', ORIGINS: 'https://sina2jp.github.io', JWKS_URL: 'https://keys.test/jwks', FIRESTORE_URL: 'https://firestore.test/docs', ANTHROPIC_URL: 'https://anthropic.test/v1/messages', PAYMENT_LINK_ID: 'plink_PASS' };
+const base = { STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET, FREE_UIDS: 'FAMILY0001, FAMKID0001', FREE_EMAILS: 'Kid@Family.example, mom@family.example', DAILY_MESSAGES: '3', DAILY_BUDGET_USD: '1', ORIGINS: 'https://sina2jp.github.io', JWKS_URL: 'https://keys.test/jwks', FIRESTORE_URL: 'https://firestore.test/docs', ANTHROPIC_URL: 'https://anthropic.test/v1/messages', PAYMENT_LINK_ID: 'plink_PASS' };
 const mk = (bindings) => new Miniflare({ modules: true, scriptPath: new URL('../src/worker.js', import.meta.url).pathname, d1Databases: ['DB'], bindings, outboundService: outbound });
 const mf = mk({ ...base, ANTHROPIC_KEY: 'sk-test' });
 const db = await mf.getD1Database('DB');
@@ -129,6 +131,9 @@ ok('spending recorded (3 answers at Haiku prices)', spend && spend.micro_usd ===
 ok('family account: free pass', (await ask(F, 'KIDFAMILY01')).status === 200);
 ok('family child’s own account: free', (await ask(FK, 'FAMKIDOWN01')).status === 200);
 ok('family parent sees the child is covered', (await call('/v1/pass?lid=FAMKIDOWN01', { tok: F })).j?.source === 'family');
+ok('family by verified email: child’s own account is free', (await ask(token('MAILKID001', { email: 'kid@family.example' }), 'MAILKIDOWN1')).status === 200);
+ok('family by verified email: adult is free', (await call('/v1/pass?lid=MOMSELF0001', { tok: token('MOM0000001', { email: 'mom@family.example' }) })).j?.source === 'family');
+ok('an unverified email is not family', (await ask(token('MOM0000001', { email: 'mom@family.example', verified: false }), 'MOMSELF0001')).j?.error === 'no_pass');
 
 // ---- the spending limit protects the bill
 await db.prepare('UPDATE spend SET micro_usd = 2000000').run();

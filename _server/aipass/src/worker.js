@@ -7,8 +7,9 @@
    - POST /v1/stripe  Stripe tells us a pass was bought (checkout.session.completed); the learner id is client_reference_id.
                       Refunds and disputes remove the pass.
    - GET  /v1/health  is the helper switched on (no sign-in, no details).
-   Bindings: DB (D1); secrets ANTHROPIC_KEY, STRIPE_WEBHOOK_SECRET; vars ORIGINS, FREE_UIDS (family accounts, comma
-   separated), PAYMENT_LINK_ID, DAILY_MESSAGES, DAILY_BUDGET_USD, MODEL, PRICE_IN, PRICE_OUT (USD per million tokens). */
+   Bindings: DB (D1); secrets ANTHROPIC_KEY, STRIPE_WEBHOOK_SECRET; vars ORIGINS, FREE_UIDS and FREE_EMAILS (family
+   accounts, comma separated; emails must be verified Google sign-ins), PAYMENT_LINK_ID, DAILY_MESSAGES, DAILY_BUDGET_USD,
+   MODEL, PRICE_IN, PRICE_OUT (USD per million tokens). */
 
 const PROJECT = 'prepquest-5230a';
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
@@ -79,7 +80,7 @@ export async function verifyIdToken(token, env, now) {
   if (!ok) throw fail(401, 'bad_token');
   const t = Math.floor((now || Date.now()) / 1000);
   if (body.aud !== PROJECT || body.iss !== 'https://securetoken.google.com/' + PROJECT || !body.sub || body.exp < t || body.iat > t + 300) throw fail(401, 'bad_token');
-  return { uid: body.sub, email: body.email || '', token };
+  return { uid: body.sub, email: String(body.email || '').toLowerCase(), verified: body.email_verified === true, token };
 }
 
 // ---------------------------------------------------------------- who is this account to this learner? (asked with their own sign-in,
@@ -113,10 +114,11 @@ async function access(user, lid, env) {
 
 // ---------------------------------------------------------------- the pass, today's messages, today's spending
 const day = (now) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now || Date.now()));
-const freeUids = (env) => String(env.FREE_UIDS || '').split(',').map((s) => s.trim()).filter(Boolean);
+const list = (v) => String(v || '').split(',').map((s) => s.trim()).filter(Boolean);
 async function hasPass(env, user, lid, a) {
-  const free = freeUids(env);
-  if (free.includes(a.owner) || (a.play && free.includes(user.uid))) return 'family';
+  // family: the learner belongs to a family account, or a family account is playing it or is its parent
+  const free = list(env.FREE_UIDS), family = free.includes(user.uid) || (user.verified && list(env.FREE_EMAILS).map((e) => e.toLowerCase()).includes(user.email));
+  if (free.includes(a.owner) || (family && (a.play || a.role === 'parent'))) return 'family';
   const row = await env.DB.prepare('SELECT source FROM passes WHERE lid = ?').bind(lid).first();
   return row ? row.source : null;
 }
