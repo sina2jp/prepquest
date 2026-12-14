@@ -1397,7 +1397,7 @@
       if (e.key === 'Enter' && api.check) { api.check(); return true; }
       if (typing) return false;
       if ((e.key === 'h' || e.key === 'H') && !e.metaKey) { giveHint(); return true; }
-      if (/^[1-9]$/.test(e.key) && api.choose) { api.choose(+e.key - 1); return true; }
+      if (/^[1-9]$/.test(e.key) && api.choose) { (api.chooseNth || api.choose)(+e.key - 1); return true; }
       if (e.key === ' ' && api.replay) { api.replay(); return true; }
       return false;
     });
@@ -1412,10 +1412,13 @@
   UI.TYPES = {};
   // multiple choice + explain-why
   UI.TYPES.mc = UI.TYPES.why = function (stage, it, api) {
+    // LRN-1: show the choices in a random order (the key is stored first in most items); logic keeps the original index k
+    var ord = GQ.shuffle((it.c || []).map(function (_, k) { return k; }));
     var btns = (it.c || []).map(function (c, k) {
-      return h('button.choice' + (String(c).length > 40 ? '.long' : ''), { 'data-k': k, onclick: function () { api.choose(k); } }, [h('span.ckey.cap', { 'aria-hidden': 'true' }, String(k + 1)), GQ.rich(c)]);
+      return h('button.choice' + (String(c).length > 40 ? '.long' : ''), { 'data-k': k, onclick: function () { api.choose(k); } }, [h('span.ckey.cap', { 'aria-hidden': 'true' }, String(ord.indexOf(k) + 1)), GQ.rich(c)]);
     });
-    stage.appendChild(h('div.choices' + (it.t === 'why' || (it.c || []).some(function (c) { return String(c).length > 28; }) ? '.col' : ''), btns));
+    stage.appendChild(h('div.choices' + (it.t === 'why' || (it.c || []).some(function (c) { return String(c).length > 28; }) ? '.col' : ''), ord.map(function (k) { return btns[k]; })));
+    api.chooseNth = function (n) { if (ord[n] != null) api.choose(ord[n]); };
     api.choose = function (k) {
       if (!btns[k] || btns[k].disabled) return;
       var ok = k === it.a;

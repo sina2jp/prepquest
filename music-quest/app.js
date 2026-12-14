@@ -636,37 +636,37 @@
   // ---------- songs (public domain folk/classical melodies, plus original tunes) ----------
   // Each: id, title, ts (time signature), bpm, key, parts: {rh: string, lh?: string}, source.
   T.SONGS = [
-    { id: 'hot_cross_buns', title: 'Hot Cross Buns', ts: '4/4', bpm: 92, key: 'C major', src: 'folk', level: 1,
+    { id: 'hot_cross_buns', title: 'Hot Cross Buns', ts: '4/4', bpm: 92, key: 'C major', src: 'Traditional English street cry (18th century), public domain', level: 1,
       rh: 'E4:q D4:q C4:h | E4:q D4:q C4:h | C4:e C4:e C4:e C4:e D4:e D4:e D4:e D4:e | E4:q D4:q C4:h' },
-    { id: 'mary', title: 'Mary Had a Little Lamb', ts: '4/4', bpm: 100, key: 'C major', src: 'folk', level: 1,
+    { id: 'mary', title: 'Mary Had a Little Lamb', ts: '4/4', bpm: 100, key: 'C major', src: 'Traditional American nursery song (1830s), public domain', level: 1,
       rh: 'E4:q D4:q C4:q D4:q | E4:q E4:q E4:h | D4:q D4:q D4:h | E4:q G4:q G4:h | E4:q D4:q C4:q D4:q | E4:q E4:q E4:q E4:q | D4:q D4:q E4:q D4:q | C4:w' },
-    { id: 'au_clair', title: 'Au Clair de la Lune', ts: '4/4', bpm: 96, key: 'C major', src: 'French folk', level: 1,
+    { id: 'au_clair', title: 'Au Clair de la Lune', ts: '4/4', bpm: 96, key: 'C major', src: 'Traditional French song (18th century), public domain', level: 1,
       rh: 'C4:q C4:q C4:q D4:q | E4:h D4:h | C4:q E4:q D4:q D4:q | C4:w' },
-    { id: 'twinkle', title: 'Twinkle Twinkle Little Star', ts: '4/4', bpm: 96, key: 'C major', src: 'folk', level: 2,
+    { id: 'twinkle', title: 'Twinkle Twinkle Little Star', ts: '4/4', bpm: 96, key: 'C major', src: 'Traditional French melody "Ah! vous dirai-je, maman" (18th century), public domain', level: 2,
       rh: 'C4:q C4:q G4:q G4:q | A4:q A4:q G4:h | F4:q F4:q E4:q E4:q | D4:q D4:q C4:h | G4:q G4:q F4:q F4:q | E4:q E4:q D4:h | G4:q G4:q F4:q F4:q | E4:q E4:q D4:h | C4:q C4:q G4:q G4:q | A4:q A4:q G4:h | F4:q F4:q E4:q E4:q | D4:q D4:q C4:h' },
-    { id: 'ode_to_joy', title: 'Ode to Joy', ts: '4/4', bpm: 100, key: 'C major', src: 'Beethoven', level: 2,
+    { id: 'ode_to_joy', title: 'Ode to Joy', ts: '4/4', bpm: 100, key: 'C major', src: 'Ludwig van Beethoven, Symphony No. 9 (1824), public domain', level: 2,
       rh: 'E4:q E4:q F4:q G4:q | G4:q F4:q E4:q D4:q | C4:q C4:q D4:q E4:q | E4:q. D4:e D4:h | E4:q E4:q F4:q G4:q | G4:q F4:q E4:q D4:q | C4:q C4:q D4:q E4:q | D4:q. C4:e C4:h' },
-    { id: 'frere_jacques', title: 'Frère Jacques', ts: '4/4', bpm: 100, key: 'C major', src: 'French folk', level: 2,
+    { id: 'frere_jacques', title: 'Frère Jacques', ts: '4/4', bpm: 100, key: 'C major', src: 'Traditional French round (18th century), public domain', level: 2,
       rh: 'C4:q D4:q E4:q C4:q | C4:q D4:q E4:q C4:q | E4:q F4:q G4:h | E4:q F4:q G4:h | G4:e A4:e G4:e F4:e E4:q C4:q | G4:e A4:e G4:e F4:e E4:q C4:q | C4:q G3:q C4:h | C4:q G3:q C4:h' },
-    { id: 'lightly_row', title: 'Lightly Row', ts: '4/4', bpm: 100, key: 'C major', src: 'German folk', level: 2,
+    { id: 'lightly_row', title: 'Lightly Row', ts: '4/4', bpm: 100, key: 'C major', src: 'Traditional German melody "Haenschen klein" (19th century), public domain', level: 2,
       rh: 'G4:q E4:q E4:h | F4:q D4:q D4:h | C4:q D4:q E4:q F4:q | G4:q G4:q G4:h | G4:q E4:q E4:h | F4:q D4:q D4:h | C4:q E4:q G4:q G4:q | C4:w' },
-    { id: 'old_macdonald', title: 'Old MacDonald', ts: '4/4', bpm: 108, key: 'C major', src: 'folk', level: 2,
+    { id: 'old_macdonald', title: 'Old MacDonald', ts: '4/4', bpm: 108, key: 'C major', src: 'Traditional folk song, public domain', level: 2,
       rh: 'C4:q C4:q C4:q G3:q | A3:q A3:q G3:h | E4:q E4:q D4:q D4:q | C4:w' },
-    { id: 'jingle_bells', title: 'Jingle Bells', ts: '4/4', bpm: 112, key: 'C major', src: 'Pierpont', level: 3,
+    { id: 'jingle_bells', title: 'Jingle Bells', ts: '4/4', bpm: 112, key: 'C major', src: 'James Lord Pierpont (1857), public domain', level: 3,
       rh: 'E4:q E4:q E4:h | E4:q E4:q E4:h | E4:q G4:q C4:q. D4:e | E4:w | F4:q F4:q F4:q. F4:e | F4:q E4:q E4:q E4:e E4:e | E4:q D4:q D4:q E4:q | D4:h G4:h' },
-    { id: 'happy_birthday', title: 'Happy Birthday', ts: '3/4', bpm: 100, key: 'C major', src: 'folk (public domain)', level: 3,
+    { id: 'happy_birthday', title: 'Happy Birthday', ts: '3/4', bpm: 100, key: 'C major', src: 'Mildred J. Hill and Patty Hill (1893), public domain', level: 3,
       rh: 'G3:e. G3:s | A3:q G3:q C4:q | B3:h G3:e. G3:s | A3:q G3:q D4:q | C4:h G3:e. G3:s | G4:q E4:q C4:q | B3:q A3:q F4:e. F4:s | E4:q C4:q D4:q | C4:h.' },
-    { id: 'minuet_g', title: 'Minuet in G', ts: '3/4', bpm: 104, key: 'G major', src: 'Petzold', level: 4,
+    { id: 'minuet_g', title: 'Minuet in G', ts: '3/4', bpm: 104, key: 'G major', src: 'Christian Petzold (1725), public domain', level: 4,
       rh: 'D5:q G4:e A4:e B4:e C5:e | D5:q G4:q G4:q | E5:q C5:e D5:e E5:e F#5:e | G5:q G4:q G4:q | C5:q D5:e C5:e B4:e A4:e | B4:q C5:e B4:e A4:e G4:e | F#4:q G4:e A4:e B4:e G4:e | A4:h.' },
-    { id: 'bells_ostinato', title: 'Bell Carol (Shchedryk theme)', ts: '3/4', bpm: 120, key: 'G minor', src: 'Ukrainian folk theme (Leontovych); original simple arrangement', level: 4,
+    { id: 'bells_ostinato', title: 'Bell Carol (Shchedryk theme)', ts: '3/4', bpm: 120, key: 'G minor', src: 'Mykola Leontovych, "Shchedryk" (1916), public domain; arrangement original for PrepQuest', level: 4,
       rh: 'Bb4:q A4:e Bb4:e G4:q | Bb4:q A4:e Bb4:e G4:q | Bb4:q A4:e Bb4:e G4:q | Bb4:q A4:e Bb4:e G4:q | D5:q C5:e D5:e Bb4:q | D5:q C5:e D5:e Bb4:q | Bb4:q A4:e Bb4:e G4:q | Bb4:q A4:e Bb4:e G4:q',
       lh: 'G3:h. | F3:h. | Eb3:h. | D3:h. | G3:h. | F3:h. | Eb3:h. | D3:h.' },
     // original tunes (written for Music Quest)
-    { id: 'forest_lullaby', title: 'Forest Lullaby', ts: '4/4', bpm: 84, key: 'G major', src: 'original', level: 1,
+    { id: 'forest_lullaby', title: 'Forest Lullaby', ts: '4/4', bpm: 84, key: 'G major', src: 'original for PrepQuest', level: 1,
       rh: 'B4:h A4:h | G4:w | A4:q B4:q A4:h | G4:w' },
-    { id: 'treetop_climb', title: 'Treetop Climb', ts: '4/4', bpm: 96, key: 'G major', src: 'original', level: 2,
+    { id: 'treetop_climb', title: 'Treetop Climb', ts: '4/4', bpm: 96, key: 'G major', src: 'original for PrepQuest', level: 2,
       rh: 'G4:q A4:q B4:q C5:q | B4:q A4:q G4:h | G4:q A4:q B4:q C5:q | B4:h G4:h' },
-    { id: 'windmill_waltz', title: 'Windmill Waltz', ts: '3/4', bpm: 120, key: 'C major', src: 'original', level: 3,
+    { id: 'windmill_waltz', title: 'Windmill Waltz', ts: '3/4', bpm: 120, key: 'C major', src: 'original for PrepQuest', level: 3,
       rh: 'C4:q E4:q G4:q | G4:h E4:q | F4:q A4:q F4:q | E4:h. | D4:q F4:q A4:q | G4:h E4:q | D4:q B3:q D4:q | C4:h.',
       lh: 'C3:h. | C3:h. | F3:h. | C3:h. | G3:h. | C3:h. | G3:h. | C3:h.' },
   ];
@@ -2994,7 +2994,7 @@
     var body;
     if (s.compose) body = [h('h1.title', '✏️ ' + s.title), MQ.say('fernlyn', 'Write four bars. Save it here.')];
     else if (s.trail) body = [h('h1.title', (s.trail === 'ukulele' ? '🪕 ' : '🎵 ') + s.title), MQ.say(s.trail === 'ukulele' ? 'cloverly' : 'glimmer', s.trail === 'ukulele' ? 'Four chords open a world of songs.' : 'Eight notes, one finger at a time.'), MQ.svg(s.trail === 'ukulele' ? MQ.trails.ukeSvg('C', { maxH: 170 }) : MQ.trails.reedpipeSvg('C5', { maxH: 150 }), 'visual')];
-    else body = [h('h1.title', s.title), h('p.meta', (s.mine ? 'My song' : (s.src === 'original' ? 'Original tune' : 'Public domain')) + ' · ' + (s.ts || '4/4')), MQ.svg(N.staff({ clef: 'treble', key: s.key, ts: s.ts, notes: s.rh.split('|').slice(0, window.innerWidth < 600 ? 2 : 4).join('|'), maxH: 170 }), 'visual')];
+    else body = [h('h1.title', s.title), h('p.meta', (s.mine ? 'My song' : (s.src || 'Public domain')) + ' · ' + (s.ts || '4/4')), MQ.svg(N.staff({ clef: 'treble', key: s.key, ts: s.ts, notes: s.rh.split('|').slice(0, window.innerWidth < 600 ? 2 : 4).join('|'), maxH: 170 }), 'visual')];
     var playing = null;
     var el = h('div.card.center', body.concat([h('div.actions', [
       h('button.btn.arrow', { 'aria-label': 'Previous song', onclick: function () { MQ.go('songs', { i: (i - 1 + lib.length) % lib.length }, { replace: true }); } }, '◀'),
