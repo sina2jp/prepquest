@@ -181,13 +181,9 @@
     noRepeats: true, // 1.2: earnOnce / gemsOnce / repeat minutes pay only for new learning
     onceDailyCap: 6, // 1.2: at most this many earnOnce shards per app per day; more is banked for later days
   };
-  var DEFAULT_REWARDS = [
-    { id: 'youtube', emoji: '📺', text: '15 minutes of YouTube' },
-    { id: 'switch', emoji: '🎮', text: '20 minutes of game time' },
-    { id: 'pet', emoji: '🐾', text: 'Play time with our pet' },
-    { id: 'treat', emoji: '🍦', text: 'Pick a special treat' },
-    { id: 'game', emoji: '🎲', text: 'Family game pick' },
-  ];
+  // PrepQuest: no built-in rewards. A grown-up adds 1 to 3 in the Grown-ups corner; until then the child sees
+  // "No rewards yet. Ask a grown-up to add one."
+  var DEFAULT_REWARDS = [];
 
   // ---------- environment (tests and hosts can swap storage and the clock) ----------
   var env = { storage: null, now: null, app: null, sync: null, checkPin: null };
@@ -2655,8 +2651,8 @@
       '@media (max-width:359px){.fw-tchip .fw-unit{display:none}}',
       '.fw-tchip .fw-chip-sep{opacity:.45;font-weight:400}',
       '.fw-view-pill{border-radius:999px;padding:0 12px;min-height:44px;font-size:16px;font-weight:700;white-space:nowrap;background:#e8eef7;color:#24406e;border-color:#9fb3d6}',
-      '.fw-nextup{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:18px}', '.fw-nextup a.fw-btn{text-decoration:none}',
-      '.fw-nextup .fw-done{font-weight:800;color:var(--fw-accent)}',
+      '.fw-nextup{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:18px;width:fit-content;max-width:100%;margin:0 auto;padding:8px 14px;border-radius:16px;background:#fffdf5;color:#2b2414;border:2px solid #e7b53c}', '.fw-nextup .fw-muted{color:#5b5240}', '.fw-nextup a.fw-btn{text-decoration:none}',
+      '.fw-nextup .fw-done{font-weight:800;color:#1f6b45}',
       '.fw-plan{list-style:none;margin:8px 0 0;padding:0}', '.fw-plan li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--fw-line)}',
       '.fw-plan li.fw-ok-item b::before{content:"\\2714  ";color:var(--fw-accent)}',
       '.fw-led{list-style:none;margin:0;padding:0;font-size:15px}', '.fw-led li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--fw-line)}',
@@ -3492,6 +3488,7 @@
         var d = rewardsDraft();
         return h('section', { 'class': 'fw-card', 'data-sec': 'rewards' }, [
           h('h2', { 'class': 'fw-h2', text: 'Rewards' }),
+          d.list.length ? null : h('p', { 'class': 'fw-line', 'data-fw-empty': 'rewards', text: 'No rewards yet. Add 1 to 3 that your child can earn with tokens, for example “Pick the family game” or “A trip to the park”.' }),
           d.list.map(function (r, i) {
             return h('div', { 'class': 'fw-rw-row', 'data-row': String(i) }, [
               h('input', { 'class': 'fw-input', 'aria-label': 'Emoji', maxlength: 8, value: r.emoji, key: 'rw-emoji-' + i, oninput: function (e) { r.emoji = e.target.value; } }),
@@ -3682,7 +3679,7 @@
       function render() {
         var gm = FW.player ? FW.player.mode() : 'kid';
         if (gm !== 'kid') { // 1.4.1: a clear badge while the grown-up plays (or his run is shown view-only)
-          var bl = gm === 'grownup' ? 'Grown-up player is on. Rewards are paused. Tap to switch back or see your stats.' : 'View only: his run on a grown-up device.';
+          var bl = gm === 'grownup' ? 'Grown-up player is on. Rewards are paused. Tap to switch back or see your stats.' : 'View only: the kid’s run on a grown-up device.';
           return h('button', { type: 'button', 'class': 'fw-btn fw-counter ' + (gm === 'grownup' ? 'fw-gp-badge' : 'fw-view-badge'), 'aria-label': bl, title: bl, key: 'counter', 'data-gp': gm,
             onclick: function () { openGpSheet(o); } }, [h('span', { text: gm === 'grownup' ? '\uD83D\uDC64 Grown-up' : '\uD83D\uDC41 View only' })]);
         }
@@ -3729,7 +3726,7 @@
             onclick: function () { openGpSheet(o); } }, [h('span', { text: '\uD83D\uDC64' }), h('span', null, ['\u23F1 ' + gs.today.minutes, h('span', { 'class': 'fw-unit', text: ' min' })])]);
         }
         if (gm === 'view') {
-          var vl = 'His run, view only on this grown-up device. Tap to play as the grown-up.';
+          var vl = 'The kid’s run, view only on this grown-up device. Tap to play as the grown-up.';
           return h('button', { type: 'button', 'class': 'fw-btn fw-tchip fw-view-badge', 'aria-label': vl, title: vl, key: 'chip', 'data-view': '1', onclick: function () { openGpSheet(o); } }, [h('span', { text: '\uD83D\uDC41 View only' })]);
         }
         var td = FW.timeToday();
@@ -3781,13 +3778,13 @@
         return h('li', { text: appName(a) + ': ' + (bits.join(' \u00b7 ') || '\u2014') });
       });
       var kid = o && o.kidLabel ? String(o.kidLabel).slice(0, 24) : 'the kid player';
-      var out = [h('h2', { 'class': 'fw-h2', text: gm === 'view' ? '\uD83D\uDC41 His run (view only)' : '\uD83D\uDC64 Grown-up player' })];
+      var out = [h('h2', { 'class': 'fw-h2', text: gm === 'view' ? '\uD83D\uDC41 Kid’s run (view only)' : '\uD83D\uDC64 Grown-up player' })];
       if (gm === 'view') {
-        out.push(h('p', { 'class': 'fw-gp-note', text: 'This is a grown-up device, so his run is view only here. Nothing you do changes it.' }));
+        out.push(h('p', { 'class': 'fw-gp-note', text: 'This is a grown-up device, so the kid’s run is view only here. Nothing you do changes it.' }));
         out.push(btn('\uD83D\uDC64 Play as the grown-up', function () { FW.player.set('grownup').then(function () { if (close) close(); reloadAfterSwitch(o, 'grownup'); }); }, { cls: 'fw-gp-switch', key: 'gp-play' }));
         return out;
       }
-      out.push(h('p', { 'class': 'fw-gp-note', text: 'Your own run. It earns no shards, gems or tokens and never counts for him. Saved on this device only (not synced).' }));
+      out.push(h('p', { 'class': 'fw-gp-note', text: 'Your own run. It earns no shards, gems or tokens and never counts for your child. Saved on this device only (not synced).' }));
       out.push(h('div', { 'class': 'fw-tsum' }, [
         h('div', { 'class': 'fw-tbox' }, [h('b', { text: String(st.today.minutes) }), h('span', { text: 'minutes today' })]),
         h('div', { 'class': 'fw-tbox' }, [h('b', { text: String(st.today.lessons) }), h('span', { text: 'lessons today' })]),
@@ -3823,16 +3820,16 @@
     function openPinSheet(o) {
       injectCSS();
       var prev = document.activeElement;
-      var ov = h('div', { 'class': 'fw-root fw-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Grown-up player: family PIN' });
+      var ov = h('div', { 'class': 'fw-root fw-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Grown-up player: PIN' });
       var sheet = h('div', { 'class': 'fw-sheet' });
       ov.appendChild(sheet);
-      var input = h('input', { type: 'password', inputmode: 'numeric', autocomplete: 'off', maxlength: '12', 'aria-label': 'Family PIN', 'data-fw-key': 'gp-pin' });
+      var input = h('input', { type: 'password', inputmode: 'numeric', autocomplete: 'off', maxlength: '12', 'aria-label': 'PIN', 'data-fw-key': 'gp-pin' });
       var err = h('p', { 'class': 'fw-pin-err', role: 'alert' });
       function done() { document.removeEventListener('keydown', key, true); if (ov.parentNode) ov.parentNode.removeChild(ov); try { if (prev && prev.focus) prev.focus(); } catch (e) {} }
       function go() {
         FW.player.set('grownup', { pin: input.value, checkPin: o && o.checkPin }).then(function (r) {
           if (r.ok) { done(); reloadAfterSwitch(o, 'grownup'); return; }
-          err.textContent = r.why === 'no-pin' ? 'Set the family PIN in the Family Hub first.' : 'That PIN is not right.';
+          err.textContent = r.why === 'no-pin' ? 'Set a PIN in the Grown-ups corner first.' : 'That PIN is not right.';
           input.value = '';
           try { input.focus(); } catch (e) {}
         });
@@ -3841,7 +3838,7 @@
       add(sheet, [
         btn('Close', function () { done(); }, { cls: 'fw-close', key: 'pin-close' }),
         h('h2', { 'class': 'fw-h2', text: '\uD83D\uDC64 Grown-up player' }),
-        h('p', { 'class': 'fw-gp-note', text: 'A grown-up plays their own run here. It earns no rewards and never changes his. Enter the family PIN.' }),
+        h('p', { 'class': 'fw-gp-note', text: 'A grown-up plays their own run here. It earns no rewards and never changes your child’s. Enter the PIN.' }),
         h('div', { 'class': 'fw-pin-row' }, [input, btn('Start', go, { cls: 'fw-primary', key: 'pin-go' })]),
         err
       ]);
@@ -3859,7 +3856,7 @@
         var kid = o.kidLabel ? String(o.kidLabel).slice(0, 24) : 'the kid player';
         if (gm === 'grownup') return btn('\u21A9 Back to ' + kid, function () { FW.player.set('kid').then(function () { reloadAfterSwitch(o, 'kid'); }); }, { cls: 'fw-gp-switch', key: 'gp-switch', label: 'Grown-up player is on. Switch back to ' + kid + '.' });
         if (gm === 'view') return btn('\uD83D\uDC64 Play as the grown-up', function () { FW.player.set('grownup').then(function () { reloadAfterSwitch(o, 'grownup'); }); }, { cls: 'fw-gp-switch', key: 'gp-switch' });
-        return btn('\uD83D\uDC64 Grown-up player', function () { openPinSheet(o); }, { cls: 'fw-gp-switch', key: 'gp-switch', label: 'Grown-up player (needs the family PIN)' });
+        return btn('\uD83D\uDC64 Grown-up player', function () { openPinSheet(o); }, { cls: 'fw-gp-switch', key: 'gp-switch', label: 'Grown-up player (needs the PIN)' });
       }
       var base = makeMount(el, render, { cls: 'fw-inline' });
       base.root.style.display = 'inline-block';
@@ -3910,7 +3907,7 @@
     function viewPill(me) {
       if (!viewPillOwner || viewPillOwner.dead || (viewPillOwner.root && !viewPillOwner.root.isConnected)) viewPillOwner = me;
       if (viewPillOwner !== me) return null;
-      var vl = 'His run, view only on this grown-up device. Tap to play as the grown-up.';
+      var vl = 'The kid’s run, view only on this grown-up device. Tap to play as the grown-up.';
       return h('button', { type: 'button', 'class': 'fw-btn fw-view-pill', 'aria-label': vl, title: vl, key: 'view-pill', onclick: function () { openGpSheet(me.o || {}); } }, [h('span', { text: '\uD83D\uDC41 View only' })]);
     }
     function ownMount(el, render, o, cls) {
@@ -3983,7 +3980,7 @@
         var gm = FW.player ? FW.player.mode() : 'kid';
         var nodes = render();
         if (gm === 'kid') return nodes;
-        return [h('p', { 'class': 'fw-gp-note', role: 'note', 'data-gp-note': gm, text: gm === 'grownup' ? '\uD83D\uDC64 Grown-up player: rewards are paused. This is his wallet; nothing here changes while you play.' : '\uD83D\uDC41 View only: his wallet on a grown-up device.' }), nodes];
+        return [h('p', { 'class': 'fw-gp-note', role: 'note', 'data-gp-note': gm, text: gm === 'grownup' ? '\uD83D\uDC64 Grown-up player: rewards are paused. This is your child’s wallet; nothing here changes while you play.' : '\uD83D\uDC41 View only: the kid’s wallet on a grown-up device.' }), nodes];
       };
     }
     function ledgerList(limit) {
@@ -4051,7 +4048,9 @@
         FW.mountNextUp(nb, { app: app });
         out.push(h('section', { 'class': 'fw-card' }, [h('h2', { 'class': 'fw-h2', text: 'Today\u2019s plan' }), planNodes(), h('div', { style: 'margin-top:10px' }, [nb])]));
         var cs = claimState(n);
-        out.push(h('section', { 'class': 'fw-card' }, [btn('Claim a reward', function () { go({ view: 'pick', msg: '' }); }, { cls: 'fw-btn-primary fw-btn-big', disabled: !cs.ok, key: 'claim' }), cs.line ? h('p', { 'class': 'fw-line', text: cs.line }) : null]));
+        var gl = cs.ok || !cs.r || cs.r.enabled === false ? null : ((cs.r.list || []).slice().sort(function (x, y) { return (x.price || 6) - (y.price || 6); })[0] || null);
+        out.push(h('section', { 'class': 'fw-card' }, [btn('Claim a reward', function () { go({ view: 'pick', msg: '' }); }, { cls: 'fw-btn-primary fw-btn-big', disabled: !cs.ok, key: 'claim' }), cs.line ? h('p', { 'class': 'fw-line', text: cs.line }) : null,
+          gl ? h('p', { 'class': 'fw-small', 'data-goal': gl.id }, [(gl.emoji || '\uD83C\uDF81') + ' ', h('b', { text: gl.text }), ' \u00b7 \uD83E\uDE99 ' + Math.min(tt.balance, gl.price || 6) + '/' + (gl.price || 6)]) : null]));
         var all = FW.tickets() || [];
         var earned = all.filter(function (t) { return t.status !== 'used'; });
         var used = all.filter(function (t) { return t.status === 'used'; }).slice(0, 3);
@@ -4110,7 +4109,7 @@
         var wk = FW.timeWeek(0);
         return h('div', { 'class': 'fw-page fw-page-wide fw-parent' }, [
           o.onClose ? h('div', { 'class': 'fw-row', style: 'justify-content:flex-end' }, [btn('Close', function () { o.onClose(); }, { key: 'p-close' })]) : null,
-          h('section', { 'class': 'fw-card', 'data-sec': 'rewards' }, [h('h2', { 'class': 'fw-h2', text: 'Rewards (in tokens)' }), rows,
+          h('section', { 'class': 'fw-card', 'data-sec': 'rewards' }, [h('h2', { 'class': 'fw-h2', text: 'Rewards (in tokens)' }), d.list.length ? null : h('p', { 'class': 'fw-line', 'data-fw-empty': 'rewards', text: 'No rewards yet. Add 1 to 3 that your child can earn with tokens, for example “Pick the family game” or “A trip to the park”.' }), rows,
             d.list.length < 8 ? btn('+ Add a reward', function () { d.list.push({ id: 'r' + Date.now().toString(36), emoji: '\uD83C\uDF81', text: 'New reward', price: 6 }); base.update(); }, { key: 'r-add' }) : null,
             h('label', { 'class': 'fw-small', style: 'display:block;margin:10px 0' }, ['Tickets per week: ', h('input', { 'class': 'fw-input', type: 'number', min: '0', max: '14', value: String(d.weeklyCap), style: 'width:5em', key: 'r-cap', oninput: function (e) { d.weeklyCap = Number(e.target.value); } })]),
             btn('Save rewards', function () { FW.saveRewards({ weeklyCap: d.weeklyCap, list: d.list.map(function (x) { return { id: x.id, emoji: x.emoji, text: x.text, price: x.price, cost: Math.max(1, Math.min(5, Math.ceil((Number(x.price) || 6) / 6))) }; }) }); st.rd = null; go({ msg: { rewards: 'Saved.' } }); }, { cls: 'fw-btn-primary', key: 'r-save' }),
