@@ -29,14 +29,22 @@
 <h2>Children under 13</h2>
 <p>A child under 13 either plays on a parent's account (the parent signs in and adds them), or signs in with their own Google account and gives a parent's email. Until that parent signs in with that email and approves, the child's progress stays only on the child's device; the account holds only the sign-up request (the child's first name and the parent's email). We ask for no more information from a child than the quests need.</p>
 <p>A parent can see their child's progress, download it, or delete the child's account and all of its progress at any time on the <a href="account/">sign-in page</a>. A parent can also invite a second parent. Deleting removes the saved copy from our service right away.</p>
+<p><b>Children's privacy (COPPA).</b> PrepQuest is designed to meet the U.S. Children's Online Privacy Protection Act: a parent approves a child under 13 before anything is saved for them, we collect only what the quests need, a parent can review, download or delete the child's information at any time, and the AI helper is turned on for a child only when a parent buys the AI Helper Pass for that child.</p>
 <h2>Who can see it</h2>
 <p>Only the learner, and for a child, the parents who approved or added them. Other users cannot see anything. We do not look at a learner's data except to fix a problem you report to us or when the law requires it.</p>
 <h2>Where it is kept</h2>
 <p>Sign-in and saved progress are handled by Google Firebase (Google Cloud, United States). The pages are hosted by GitHub. Each quest also keeps a copy of its progress in your browser on your device, so it works offline; signing out and clearing the browser's site data removes that copy.</p>
 <h2>Microphone</h2>
 <p>The piano quest can listen to an instrument if you allow the microphone. The sound is analysed on your device and is not recorded to a server or uploaded. Any recording a quest makes stays on the device.</p>
-<h2>Payments and the AI helper</h2>
-<p>Everything in PrepQuest is free. If an optional paid AI Helper Pass is offered, payment is handled by Stripe, which is the seller of record; we never see card numbers. Before the AI helper is switched on, this page will say exactly what it sends and to whom.</p>
+<h2 id="ai-helper">The AI helper (optional AI Helper Pass)</h2>
+<p>Everything in PrepQuest is free. The optional AI Helper Pass ($19 once per learner) turns on an AI helper inside Contest Math, Spanish &amp; Farsi, Code &amp; Robots and Online Safety. <b>The helper is an AI (a computer program), not a person, and it can make mistakes.</b> It is labelled that way every time it opens.</p>
+<ul>
+<li><b>Who can use it:</b> a learner whose pass was bought by a parent, or by an adult for themselves. A child under 13 can use it only after a parent has approved the child's account and bought the pass, so a parent always decides.</li>
+<li><b>What is sent, and to whom:</b> only when the learner asks the helper something, we send the messages in that chat and the text on the quest screen at that moment to our helper server (run on Cloudflare), which passes them to Anthropic, the company that makes the Claude AI models, to write the reply. Before anything leaves the page, and again on our server, we take out the learner's name, email addresses and phone numbers. The helper is told never to ask for personal information.</li>
+<li><b>What is kept:</b> PrepQuest does not save the chats; they disappear when the quest page closes. Our helper server keeps only which learners have a pass, how many helper messages each sent today, and, if someone taps <i>Report this reply</i>, that reply and a short note so we can review it. Anthropic does not use these messages to train its models and deletes them within 30 days, unless it must keep them longer for safety reviews or by law.</li>
+<li><b>Safety:</b> the helper follows fixed rules written for children: stay on the quest's subject, give hints rather than answers, no personal information, no links or outside websites, nothing scary or for grown-ups, and if a child says they are hurt, scared or unsafe, it tells them to talk to a parent or another trusted adult. A daily message limit keeps use moderate, and a daily spending limit stops the helper for everyone if something goes wrong. Every reply has a <i>Report this reply</i> button.</li>
+<li><b>Payment:</b> handled by Stripe and Link, the seller of record; we never see card numbers. A refunded or disputed pass turns off.</li>
+</ul>
 <h2>Deleting your account</h2>
 <p>On the <a href="account/">sign-in page</a>, anyone can delete their own account and everything saved with it, and a parent can delete a child's account.</p>
 <h2>Changes</h2>

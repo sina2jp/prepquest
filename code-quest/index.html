@@ -13,7 +13,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;var m='U
 setTimeout(function(){if(window.__stage!=='mounted'){out('Code Quest did not finish starting (stage='+window.__stage+'). Boot log:\n'+window.__bootLog.join('\n'))}},15000);lg('head script ran')})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://securetoken.googleapis.com https://firestore.googleapis.com https://prepquest-ai.sina2jp.workers.dev; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Code Quest · PrepQuest</title>
 <meta name="description" content="Learn vibe coding and game making with Glim: build apps and games by prompting an AI, step by step.">
 <meta name="theme-color" content="#0f2a1d">
@@ -56,5 +56,6 @@ window.CQ_SHOW_ERROR=show;window.addEventListener('error',function(e){show('Erro
 <script>window.__cqLog&&window.__cqLog("family-wallet.js ran: "+(!!window.FamilyWallet))</script>
 <script>window.__stage="modules"</script>
 <script src="app.js"></script>
+<script src="pq-ai.js" data-app="code" defer></script>
 </body>
 </html>

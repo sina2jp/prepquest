@@ -21,7 +21,7 @@ setTimeout(function(){var r=document.getElementById('root');if(!r||!r.firstChild
 if(/^https?:$/.test(location.protocol)){var k=document.createElement('link');k.rel='manifest';k.href='manifest.webmanifest';document.head.appendChild(k);}
 })();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://securetoken.googleapis.com https://firestore.googleapis.com https://prepquest-ai.sina2jp.workers.dev; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Spanish & Farsi · PrepQuest</title>
 <meta name="description" content="Speak-first Spanish and Farsi lessons for kids: listen, say it, build it.">
 <meta name="theme-color" content="#0f2a1d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -39,4 +39,5 @@ if(/^https?:$/.test(location.protocol)){var k=document.createElement('link');k.r
 <script src="vocabpics/vocabpics_pack1.js" async></script>
 <script src="vocabpics/vocabpics_pack2.js" async></script>
 <script src="vocabpics/vocabpics_pack3.js" async></script>
+<script src="pq-ai.js" data-app="language" defer></script>
 </body></html>

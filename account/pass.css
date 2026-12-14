@@ -1,0 +1,10 @@
+/* PrepQuest account page: the AI Helper Pass section (pass.js) */
+#pq-pass [hidden] { display: none !important; }
+#pq-pass { border-top: 1px solid var(--line); margin-top: 26px; padding-top: 4px; }
+#pq-pass .aibox { background: #fff8e1; border: 1px solid #ecd9a4; border-radius: 12px; padding: 10px 14px; }
+#pq-pass .passrow .kid b { font-size: 19px; }
+#pq-pass .passrow .kid .small { margin-left: auto; }
+#pq-pass .passrow p { margin: 6px 0 0; }
+#pq-pass .pass-on { color: var(--green); font-weight: 700; }
+#pq-pass .buynote { margin-top: 4px; }
+#pq-pass .buynote .btn { background: var(--star); }
