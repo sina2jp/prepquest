@@ -24,8 +24,8 @@ Items marked "being confirmed" are still being checked. Readable summary: credit
    notice being confirmed.
    Noto Music (music-quest): license and copyright notice being confirmed.
 
-4. Kokoro speech model: the spoken words in grammar-quest/audio-*.js were made with it. The quest's
-   own credits give the Apache License 2.0 (section A).
+4. Kokoro speech model: the spoken words in grammar-quest/audio-*.js and the built-in Spanish voice in
+   language-quest/audio/es-*.js (voice "ef_dora") were made with it. Apache License 2.0 (section A).
 
 5. Piper text-to-speech voices: the Farsi audio in language-quest/audio/ was made with them.
    fa_IR-ganji-medium (default voice): license being confirmed.
